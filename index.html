@@ -80,8 +80,8 @@ Open the file in a full web browser (Safari or Chrome) instead of a file preview
       <input type="range" id="limb" min="0" max="60" value="20">
       <label for="pel">Buckshot: share of 8 pellets that hit at fighting range: <b id="pelV"></b> <span class="tag j">JUDGMENT</span></label>
       <input type="range" id="pel" min="25" max="100" value="75">
-      <label for="party">Players in your team: <b id="partyV"></b></label>
-      <input type="range" id="party" min="1" max="5" value="4">
+      <label for="party">Players in your team (drives team tactics and ammo): <b id="partyV"></b></label>
+      <input type="range" id="party" min="1" max="5" value="3">
       <label for="acc">Your overall hit rate (for ammo count): <b id="accV"></b> <span class="tag j">JUDGMENT</span></label>
       <input type="range" id="acc" min="15" max="80" value="40">
     </div>
@@ -153,6 +153,7 @@ const PRESETS={
 const CLASS_LABEL={rifle:"Rifles / DMR",smg:"SMGs",shotgun:"Shotguns",pistol:"Pistols (as primary)"};
 const NONLETHAL_CAL=/CS Balls|Beanbag|40mm/i;
 
+const MAPS={"Thank You, Come Again":{"route":"thank-you-come-again","floors":["Ground Floor"],"entries":[{"t":"Main spawn point","f":"Ground Floor"}],"objs":[{"k":"main","t":"Find Cristal Leighton","f":"Ground Floor","n":1},{"k":"main","t":"Find the Store Manager","f":"Ground Floor","n":1},{"k":"report","t":"Report Incapacitated Veteran","f":"Ground Floor","n":1}],"special":{},"near":null,"mainTotal":2,"objTotal":3},"23 Megabytes A Second":{"route":"23-megabytes-a-second","floors":["Ground Floor","First Floor","Second Floor"],"entries":[{"t":"Main spawn point","f":"Ground Floor"}],"objs":[{"k":"report","t":"Report Illegal Server Farm","f":"First Floor","n":1},{"k":"main","t":"Arrest Michael","f":"Second Floor","n":1},{"k":"report","t":"Report Suspect's PC","f":"Second Floor","n":1},{"k":"report","t":"Report Photographic evidence","f":"Second Floor","n":1}],"special":{},"near":null,"mainTotal":1,"objTotal":4},"Twisted Nerve":{"route":"twisted-nerve","floors":["Underground","Ground Floor","First Floor","Second Floor"],"entries":[{"t":"Main spawn point","f":"Ground Floor"}],"objs":[{"k":"main","t":"Crystal Meth Laboratories","f":"Ground Floor","n":3},{"k":"main","t":"Crystal Meth Laboratories","f":"First Floor","n":2},{"k":"main","t":"Locate Crystal Meth Storage","f":"First Floor","n":1},{"k":"report","t":"Report Hidden Money Cache","f":"First Floor","n":1},{"k":"report","t":"Find Incapacitated Minor","f":"First Floor","n":1}],"special":{},"near":null,"mainTotal":6,"objTotal":8},"The Spider":{"route":"the-spider","floors":["Ground Floor","Roof"],"entries":[{"t":"Main spawn point","f":"Ground Floor"}],"objs":[{"k":"main","t":"Apprehend George Brixley","f":"Ground Floor","n":1}],"special":{},"near":null,"mainTotal":1,"objTotal":1},"A Lethal Obsession":{"route":"a-lethal-obsession","floors":["Ground Floor","First Floor","Second Floor"],"entries":[{"t":"Main spawn point","f":"Ground Floor"}],"objs":[{"k":"main","t":"Arrest Gerard Scott","f":"Ground Floor","n":1},{"k":"report","t":"Report Stolen Federal Documents","f":"First Floor","n":1}],"special":{},"near":null,"mainTotal":1,"objTotal":2},"Ides Of March":{"route":"ides-of-march","floors":["Ground Floor"],"entries":[{"t":"Fire exit","f":"Ground Floor"},{"t":"Residential staircase","f":"Ground Floor"}],"objs":[{"k":"main","t":"Locate Sniper Rifle in Room 1204","f":"Ground Floor","n":1},{"k":"main","t":"Locate Sniper Rifle in Room 1201","f":"Ground Floor","n":1},{"k":"main","t":"Find the Music Producer","f":"Ground Floor","n":1},{"k":"main","t":"Find the Retired Navy Officer","f":"Ground Floor","n":1}],"special":{},"near":{"Fire exit":2,"Residential staircase":2},"mainTotal":4,"objTotal":4},"Sinuous Trail":{"route":"sinuous-trail","floors":["Ground Floor","First Floor","Roof"],"entries":[{"t":"Main spawn point","f":"Ground Floor"}],"objs":[],"special":{},"near":null,"mainTotal":0,"objTotal":0},"Ends Of The Earth":{"route":"ends-of-the-earth","floors":["Ground Floor","First Floor","Second Floor"],"entries":[{"t":"Street","f":"Ground Floor"},{"t":"Beach","f":"Ground Floor"}],"objs":[{"k":"main","t":"Locate Weapon Manufactory","f":"Second Floor","n":1},{"k":"report","t":"Report Bag of Money","f":"First Floor","n":1}],"special":{},"near":{"Street":2,"Beach":0},"mainTotal":1,"objTotal":2},"Greased Palms":{"route":"greased-palms","floors":["Ground Floor","First Floor"],"entries":[{"t":"Main spawn point","f":"Ground Floor"}],"objs":[{"k":"main","t":"Arrest FISA Agent Adams","f":"Ground Floor","n":1},{"k":"main","t":"Arrest Maria Lopez","f":"Ground Floor","n":1},{"k":"main","t":"Find Eugene Gomez","f":"Ground Floor","n":1},{"k":"main","t":"Locate the FISA Office","f":"Ground Floor","n":1},{"k":"report","t":"Report Suspected Shooter","f":"Ground Floor","n":1},{"k":"report","t":"Report Weapons Cache","f":"Ground Floor","n":1}],"special":{},"near":null,"mainTotal":4,"objTotal":6},"Valley Of The Dolls":{"route":"valley-of-the-dolls","floors":["Underground","Ground Floor","First Floor","Second Floor"],"entries":[{"t":"Main spawn point","f":"Second Floor"}],"objs":[{"k":"report","t":"Report Prohibited Video Tapes of Minors","f":"Second Floor","n":1},{"k":"main","t":"Locate Voll's Office Computer","f":"First Floor","n":1},{"k":"main","t":"Arrest Amos Voll","f":"Ground Floor","n":1},{"k":"report","t":"Report Prohibited Images of Minors","f":"Underground","n":1}],"special":{},"near":null,"mainTotal":2,"objTotal":4},"Elephant":{"route":"elephant","floors":["Ground Floor","First Floor"],"entries":[{"t":"Southern Entrance","f":"Ground Floor"},{"t":"Northern Exit","f":"Ground Floor"}],"objs":[{"k":"main","t":"Possible bomb location","f":"Ground Floor","n":6},{"k":"main","t":"Possible bomb location","f":"First Floor","n":5},{"k":"report","t":"Report downed security guy","f":"Ground Floor","n":1}],"special":{},"near":{"Southern Entrance":4,"Northern Exit":8},"mainTotal":11,"objTotal":12},"Rust Belt":{"route":"rust-belt","floors":["Underground","Ground Floor"],"entries":[{"t":"Main spawn point","f":"Ground Floor"}],"objs":[{"k":"report","t":"Report Confiscated Passports","f":"Ground Floor","n":1},{"k":"report","t":"Report Access Tunnel Barge","f":"Underground","n":1}],"special":{},"near":null,"mainTotal":0,"objTotal":2},"Sins Of The Father":{"route":"sins-of-the-father","floors":["First Floor","Second Floor","Roof"],"entries":[{"t":"Balcony","f":"First Floor"},{"t":"Elevator","f":"First Floor"},{"t":"Rooftop","f":"Roof"}],"objs":[],"special":{},"near":null,"mainTotal":0,"objTotal":0},"Neon Tomb":{"route":"neon-tomb","floors":["Ground Floor","First Floor"],"entries":[{"t":"Main spawn point","f":"Ground Floor"}],"objs":[{"k":"main","t":"Arrest Qadamah","f":"Ground Floor","n":1}],"special":{},"near":null,"mainTotal":1,"objTotal":1},"Buy Cheap, Buy Twice":{"route":"buy-cheap-buy-twice","floors":["Ground Floor","First Floor"],"entries":[{"t":"Street","f":"Ground Floor"},{"t":"Back alley","f":"Ground Floor"}],"objs":[{"k":"report","t":"Report Contraband in Storage","f":"Ground Floor","n":1},{"k":"report","t":"Report Trafficking Records","f":"Ground Floor","n":1},{"k":"main","t":"Locate Undercover Officer","f":"First Floor","n":1}],"special":{},"near":{"Street":1,"Back alley":2},"mainTotal":1,"objTotal":3},"Carriers Of The Vine":{"route":"carriers-of-the-vine","floors":["Underground","Ground Floor","First Floor"],"entries":[{"t":"Main spawn point","f":"Ground Floor"}],"objs":[{"k":"main","t":"Possible main target location","f":"Ground Floor","n":3},{"k":"report","t":"Report Conspiracy Evidence","f":"Ground Floor","n":1}],"special":{},"near":null,"mainTotal":3,"objTotal":4},"Relapse":{"route":"relapse","floors":["Ground Floor","First Floor","Second Floor"],"entries":[{"t":"Hospital main lobby","f":"Ground Floor"},{"t":"Underground parking lot entrance","f":"Ground Floor"}],"objs":[{"k":"main","t":"Bomb Location","f":"Second Floor","n":2},{"k":"main","t":"Arrest Zahir Asadullah","f":"First Floor","n":1}],"special":{},"near":{"Hospital main lobby":2,"Underground parking lot entrance":1},"mainTotal":3,"objTotal":3},"Hide And Seek":{"route":"hide-and-seek","floors":["Ground Floor","First Floor","Second Floor"],"entries":[{"t":"Main spawn point","f":"Ground Floor"}],"objs":[{"k":"main","t":"Possible Weapon Storage Container","f":"Ground Floor","n":3},{"k":"report","t":"Report Missing Persons","f":"Ground Floor","n":1},{"k":"report","t":"Report Auction Room Laptops","f":"Ground Floor","n":1}],"special":{},"near":null,"mainTotal":3,"objTotal":5},"Dorms":{"route":"dorms","floors":["Ground Floor","First Floor"],"entries":[{"t":"North exit","f":"Ground Floor"},{"t":"South exit","f":"Ground Floor"}],"objs":[{"k":"report","t":"Report Drug Paraphernalia","f":"First Floor","n":1}],"special":{},"near":null,"mainTotal":0,"objTotal":1},"Narcos":{"route":"narcos","floors":["Ground Floor"],"entries":[{"t":"Main spawn point","f":"Ground Floor"}],"objs":[{"k":"main","t":"Possible Informant location","f":"Ground Floor","n":4},{"k":"report","t":"Find the hidden documents","f":"Ground Floor","n":1},{"k":"report","t":"Reported Crime scene","f":"Ground Floor","n":1},{"k":"report","t":"Found crime scene evidence","f":"Ground Floor","n":1}],"special":{},"near":null,"mainTotal":4,"objTotal":7},"Lawmaker":{"route":"lawmaker","floors":["Ground Floor","First Floor","Second Floor"],"entries":[{"t":"Main entrance","f":"Ground Floor"},{"t":"Back entrance","f":"Ground Floor"},{"t":"Side entrance","f":"Ground Floor"}],"objs":[{"k":"main","t":"Possible Active Panic Room","f":"Second Floor","n":1},{"k":"main","t":"Possible Active Panic Room","f":"First Floor","n":1},{"k":"main","t":"Rescue Sven Anderson-Lincoln","f":"First Floor","n":1}],"special":{},"near":{"Main entrance":2,"Back entrance":0,"Side entrance":1},"mainTotal":3,"objTotal":3},"Mirage At Sea":{"route":"mirage-at-sea","floors":["Engineering Deck","Lower Deck","Middle Deck","Upper Deck","Sun Deck"],"entries":[{"t":"AFT Deck Spawn","f":"Lower Deck"},{"t":"Upper Deck Spawn","f":"Middle Deck"},{"t":"Sun Deck Spawn","f":"Sun Deck"}],"objs":[{"k":"main","t":"Arrest Sah'id","f":"Middle Deck","n":1},{"k":"report","t":"Crime scene","f":"Upper Deck","n":1},{"k":"report","t":"Possible Hidden Body location","f":"Middle Deck","n":2},{"k":"report","t":"Possible Hidden Body location","f":"Engineering Deck","n":1}],"special":{},"near":{"AFT Deck Spawn":0,"Upper Deck Spawn":1,"Sun Deck Spawn":4},"mainTotal":1,"objTotal":5},"Leviathan":{"route":"leviathan","floors":["Ground Floor","First Floor","Second Floor"],"entries":[{"t":"Helipad","f":"First Floor"},{"t":"Boat Landing","f":"Ground Floor"},{"t":"Bridge","f":"First Floor"}],"objs":[{"k":"main","t":"Possible livestream location","f":"Ground Floor","n":1},{"k":"main","t":"Possible livestream location","f":"First Floor","n":1},{"k":"report","t":"Rig Drill","f":"Second Floor","n":1}],"special":{},"near":{"Helipad":0,"Boat Landing":2,"Bridge":1},"mainTotal":2,"objTotal":3},"3 Letter Triad":{"route":"3-letter-triad","floors":["Ground Floor","First Floor"],"entries":[{"t":"Beach","f":"Ground Floor"},{"t":"Loading Bay","f":"Ground Floor"},{"t":"Docks","f":"Ground Floor"},{"t":"Main Street","f":"First Floor"}],"objs":[{"k":"main","t":"Possible package location","f":"Ground Floor","n":3},{"k":"main","t":"Possible package location","f":"First Floor","n":2}],"special":{"explosion":1},"near":{"Beach":1,"Loading Bay":2,"Docks":2,"Main Street":0},"mainTotal":5,"objTotal":5},"Hunger Strike":{"route":"hunger-strike","floors":["Ground Floor","First Floor"],"entries":[{"t":"Front Entrance","f":"Ground Floor"},{"t":"Parking Lot","f":"Ground Floor"}],"objs":[{"k":"report","t":"Suspect's vehicle","f":"Ground Floor","n":1},{"k":"report","t":"Potential Evidence","f":"First Floor","n":1}],"special":{},"near":{"Front Entrance":0,"Parking Lot":2},"mainTotal":0,"objTotal":2},"Stolen Valor":{"route":"stolen-valor","floors":["Basement","Ground Floor","First Floor"],"entries":[{"t":"Main Spawn Point","f":"Ground Floor"}],"objs":[{"k":"main","t":"Find Officer Rodriguez","f":"Basement","n":1},{"k":"report","t":"Report weapon storage","f":"First Floor","n":1}],"special":{},"near":null,"mainTotal":1,"objTotal":2},"No Good Deed":{"route":"no-good-deed","floors":["Ground Floor"],"entries":[{"t":"Parking Lot","f":"Ground Floor"},{"t":"Beach","f":"Ground Floor"},{"t":"Docks","f":"Ground Floor"}],"objs":[{"k":"report","t":"Chemical weapon cargo","f":"Ground Floor","n":1}],"special":{},"near":null,"mainTotal":0,"objTotal":1},"All Gods Burn":{"route":"all-gods-burn","floors":["Vault","Ground Floor","First Floor"],"entries":[{"t":"Main Street","f":"Ground Floor"},{"t":"Parking","f":"Ground Floor"}],"objs":[{"k":"report","t":"Report suspicious Laptop","f":"First Floor","n":1},{"k":"report","t":"Possible bomb location","f":"First Floor","n":2},{"k":"report","t":"Possible bomb location","f":"Ground Floor","n":3},{"k":"report","t":"Possible bomb location","f":"Vault","n":1},{"k":"report","t":"Main bomb","f":"Vault","n":1}],"special":{"key_card":3,"password":3,"pc":5,"phone":1},"near":{"Main Street":0,"Parking":8},"mainTotal":0,"objTotal":8},"A New America":{"route":"a-new-america","floors":["19th Floor","20th Floor","21st Floor","22d Floor"],"entries":[{"t":"Main spawn point","f":"19th Floor"}],"objs":[{"k":"main","t":"Apprehend VIP Suspect","f":"22d Floor","n":1},{"k":"report","t":"Possible jammer location","f":"21st Floor","n":3}],"special":{"camera":1,"key_card":5,"pc":4,"magnetic_doors":4},"near":null,"mainTotal":1,"objTotal":4}};
 /* ---------- helpers ---------- */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
@@ -445,6 +446,108 @@ function whySection(m,rank,cfg){
   return `<div class="card"><h2>Why this loadout</h2><ul>${why.map(x=>'<li>'+x+'</li>').join('')}</ul></div>`;
 }
 
+
+function tacticsSection(m,rank,cfg){
+  const mp=MAPS[m.name]; const n=cfg.party; const top=rank[0];
+  let h=`<div class="card"><h2>Team tactics (${n} players)</h2>`;
+  if(!mp)return h+'<div class="note">No map data for this mission.</div></div>';
+  if(n<2)return h+'<div class="note">Set the team size to 2 or more to get team tactics.</div></div>';
+  const tg=t=>t==='d'?D_():(t==='dj'?D_()+J_():J_());
+  const info=[m.traps,m.modifiers].join(' | ');
+  const tripEx=/#3|Explosive/i.test(info), tripFlash=/#2|Flash/i.test(info), tripGas=/#4|Toxic Gas/i.test(info), tripIR=/#5|IR /i.test(info), tripAlarm=/#1|Alarm/i.test(info);
+  const anyTrip=tripEx||tripFlash||tripGas||tripIR||tripAlarm;
+  const timer=(([m.extras,m.modifiers,m.traps].join(' ')).match(/Active Shooter Timer \((\d+)\)/i)||[])[1];
+  const bomb=(([m.extras,m.modifiers,m.traps].join(' ')).match(/Bombs\s*\((\d+) min\)/i)||[])[1];
+  const mo=m.morale, thr=mo?parseFloat(mo.threshold):NaN, st=mo?(parseFloat(mo.stress)||0):0;
+  const stressed=!!mo&&thr-st<=0;
+  const quiet=!!mo&&thr-st>0&&!timer;
+  const ents=mp.entries, ne=ents.length, nf=mp.floors.length, per=m.suspectsMax/n;
+  const entList=ents.map(e=>esc(e.t)+' ('+esc(e.f)+')').join(', ');
+
+  /* ---- stay together or split ---- */
+  const why=[]; let hard=false, pts=0;
+  if(n===2){hard=true; why.push(['With two players, a split leaves each of you alone against up to '+m.suspectsMax+' suspects. Stay as one pair.','j']);}
+  if(stressed){hard=true; why.push([`Suspects start at or above their stress limit (start ${mo.stress}, limit ${mo.threshold}) and go active on the first noise or sight of you. Stay stacked and enter with flashbangs; stealth is not an option.`,'d']);}
+  if(!hard&&per>=5){hard=true; why.push([`Up to ${m.suspectsMax} suspects is about ${Math.round(per)} per player. That is too much to cover with two groups.`,'dj']);}
+  if(timer){pts++; why.push([`Active shooter timer of ${timer} s: civilians are executed when it runs out, so every slow door check costs lives.`,'d']);}
+  if(bomb){pts++; why.push([`Bomb timer of ${bomb} min: you need to search for and defuse bombs as well as clear the building.`,'d']);}
+  if(ne>=2){pts++; why.push([`The map site marks ${ne} entry points: ${entList}. Separate entries make two-group pushes possible.`,'d']);}
+  else why.push([`The map site marks only one entry point (${entList}), so there is no second approach to split onto.`,'d']);
+  if(nf>=3)why.push([`${nf} floors (${mp.floors.map(esc).join(' / ')}). Clear stairwells together; a lone player on a different floor cannot be backed up.`,'dj']);
+  if(n>=4&&ne>=2)pts++;
+  const splitOK=!hard&&pts>=2&&ne>=2;
+  const split=splitOK&&n>=4, solo=splitOK&&n===3;
+  const verdict=split?`Split into groups is reasonable on this map`:(solo?`Stay together as one stack (a 2 + 1 split is possible on this map, but risky)`:`Stay together as one stack`);
+
+  /* ---- entry plan ---- */
+  const E=ents.map(e=>({...e,c:(mp.near&&mp.near[e.t])||0})).sort((a,b)=>b.c-a.c);
+  let plan='';
+  const tot=mp.objTotal;
+  if(split||solo){
+    const sizes=n===3?[2,1]:(n===4?[2,2]:[3,n-3]); const A=E[0], B=E[1];
+    const cnt=(e)=>tot>=2?` - ${e.c} of ${tot} objective markers are closest to this entry (straight-line distance on the map image, floors ignored)`:'';
+    plan=`<ul>${solo?'<li><i>Only if you decide to split anyway (the default advice is to stay together):</i></li>':''}<li><b>Group A (${sizes[0]} players):</b> enter at <b>${esc(A.t)}</b> (${esc(A.f)})${cnt(A)}.</li>
+    <li><b>Group B (${sizes[1]} ${sizes[1]===1?'player':'players'}):</b> enter at <b>${esc(B.t)}</b> (${esc(B.f)})${cnt(B)}.${sizes[1]===1?' A lone player should only clear the entry corridor and hold, not push deep; call out contacts and join Group A once the first rooms are clear.':''}</li>
+    <li>Regroup before the main objective room and before any arrest, so everyone can help cuff and control the suspect. ${J_()}</li></ul>`;
+  } else if(ne>=2&&tot>=2){
+    plan=`<ul><li>If you can choose your start point, use <b>${esc(E[0].t)}</b> (${esc(E[0].f)}): ${E[0].c} of ${tot} objective markers are closest to it. ${J_()}</li></ul>`;
+  }
+
+  /* ---- objectives from map site ---- */
+  const groups={};
+  mp.objs.forEach(o=>{const k=o.k+'|'+o.t; (groups[k]=groups[k]||{k:o.k,t:o.t,n:0,f:{}}); groups[k].n+=o.n; groups[k].f[o.f]=(groups[k].f[o.f]||0)+o.n;});
+  const gl=Object.values(groups);
+  const fmtG=g=>`${esc(g.t)}${g.n>1?' x'+g.n:''} <span class="note">(${Object.keys(g.f).map(esc).join(', ')})</span>`;
+  const mains=gl.filter(g=>g.k==='main').slice(0,8), reps=gl.filter(g=>g.k==='report').slice(0,8);
+  let objH='';
+  if(mains.length)objH+=`<li><b>Main:</b> ${mains.map(fmtG).join('; ')}</li>`;
+  if(reps.length)objH+=`<li><b>Reports:</b> ${reps.map(fmtG).join('; ')}</li>`;
+
+  /* ---- roles ---- */
+  const primary=top?`${top.w.name} (${ammoLabel(top.best.key)})`:'your primary';
+  const ramTxt=quiet?'Battering Ram (audible but adds no stress, 0.2 morale drain)':'C2 or Breach Shotgun (louder, but faster; C2 also knocks out anyone just behind the door)';
+  const doorTxt=anyTrip
+    ?`Optiwand (mirror) - check <b>every</b> door before it is opened (tripwires on this map: ${[tripEx&&'explosive #3',tripFlash&&'flash #2',tripGas&&'toxic gas #4',tripAlarm&&'alarm #1',tripIR&&'IR lasers #5'].filter(Boolean).join(', ')})`
+    :(timer?'Optiwand (mirror) only for rooms you cannot see into; the timer means do not stop at every door':'Optiwand (mirror) for rooms with suspects you have not located; no tripwires are listed for this map');
+  const wedgeTxt=timer?'Door wedges: skip - not worth the seconds here':'Door wedges: jam the door behind a cleared room or a stair door to stop suspects flanking you';
+  const nvg=tripIR?' + NVG (IR laser alarms are only visible with NVG)':'';
+  const gasM=tripGas?' + Gas Mask (use Helmet Only, the Ballistic Mask blocks gas masks)':'';
+  const gen=stressed||timer?'Flashbang every room entry; they stun for 8 s, radius 10 m, and no longer cause friendly fire. Do not use stingers inside your own stack (still friendly fire, radius 12 m).':'Flashbang rooms with several armed suspects; stingers only if the team is outside their 12 m radius (still friendly fire).';
+  const R={
+    point:{n:'Point / entry',kit:`${esc(primary)}; flashbangs (this player carries the most)`,job:`${gen} Opens doors and takes the first sight line.${quiet?' Run a real suppressor attachment on this gun to keep the stealth budget.':''}`},
+    util:{n:'Door / utility',kit:`${esc(primary)}; ${doorTxt}${nvg}${gasM}`,job:`${wedgeTxt}.`},
+    rear:{n:'Rear guard',kit:`${esc(primary)}; ${ramTxt}; zip ties`,job:'Covers the rear and cleared rooms, breaches locked doors, restrains suspects, and handles bomb and report objectives.'},
+    second:{n:'Second / support',kit:`${esc(primary)}; spare flashbangs, 9-bang or stinger for the stack's other angle`,job:'Takes the opposite corner of each room entry from the point player and covers the stack\'s flank.'},
+    flex:{n:'Flex',kit:`${esc(primary)}; extra zip ties`,job:'Floats between groups, holds a corridor, and escorts arrested suspects out.'}
+  };
+  const order=n===2?['point','rear']:(n===3?['point','util','rear']:(n===4?['point','second','util','rear']:['point','second','flex','util','rear']));
+  if(n===2){R.rear.kit+=`; also ${doorTxt}${nvg}${gasM}`;}
+  let roleT=`<table><tr><th>#</th><th>Role</th><th>Kit</th><th>Job</th></tr>`;
+  order.forEach((k,i)=>{roleT+=`<tr><td>${i+1}</td><td><b>${R[k].n}</b></td><td>${R[k].kit}</td><td>${R[k].job}</td></tr>`;});
+  roleT+=`</table>`;
+
+  /* ---- map-specific specials ---- */
+  const sp=mp.special, notes=[];
+  if(sp.key_card||sp.pc||sp.magnetic_doors){
+    if(m.name==='A New America')notes.push(`<b>Magnetic doors (${sp.magnetic_doors||0} marked):</b> the map site says they open only if a PC is activated (needs a key card first: ${sp.key_card||0} possible key cards and ${sp.pc||0} PCs marked), the lights are turned off, or C2 is used. Give the Door / utility player the PC and key card job; the Rear player carries C2 as the fallback. ${sp.camera?'The 19th-floor PC also hacks the CCTV cameras, which show on your helmet camera.':''} ${D_()}${J_()}`);
+    else if(m.name==='All Gods Burn')notes.push(`<b>Vault chain:</b> the map site lists a vault key card (${sp.key_card||0} possible spots), an admin PC password (${sp.password||0}), and a PC that gives the vault PIN (${sp.pc||0}). Assign one player to run the chain while the others hold the ground floor. ${D_()}${J_()}`);
+  }
+  if(bomb){const nb=mp.objs.filter(o=>/bomb/i.test(o.t)).reduce((a,o)=>a+o.n,0);
+    notes.push(`<b>Bombs (${bomb} min):</b> ${nb} possible bomb ${nb===1?'spot is':'spots are'} marked on the map site${m.name==='Elephant'?' (it says only 2 are real, in random places)':''}. Give the defuse job to the Rear player so the point player is never pulled off the stack. ${D_()}${J_()}`);}
+  if(timer&&!stressed)notes.push(`<b>Timer:</b> ${timer} s means no stealth; move straight at the hostages and arrest targets. ${D_()}`);
+  if(quiet)notes.push(`<b>Stealth is possible here</b> (stress limit ${mo.threshold}, start ${mo.stress}): move at crouch/slow walk, keep doors closed, and let the point player's suppressed gun do the first shots. Door swings are visible to suspects. ${D_()}`);
+  if(/immune to CS/i.test([m.extras,m.modifiers].join(' ')))notes.push(`<b>Suspects here are immune to CS and toxic gas</b>, so gas grenades are useless; use flashbangs. ${D_()}`);
+
+  h+=`<div class="big">${verdict}</div>
+  <ul>${why.map(w=>`<li>${w[0]} ${tg(w[1])}</li>`).join('')}</ul>${plan}
+  <h3>Objectives marked on the map site ${D_()}</h3><ul>${objH||'<li>None marked.</li>'}</ul>
+  <h3>Who carries what ${J_()}</h3>${roleT}
+  <div class="note">Everyone: same Heavy Vest / Steel plates and helmet as above, and zip ties for arrests. The sheet does not cover the Optiwand, door wedges or breaching roles; those assignments are my general suggestions, not sheet data. Flashbang, stinger, ram, C2 and breach shotgun numbers come from the sheet.</div>
+  ${notes.length?'<h3>Map-specific</h3><ul>'+notes.map(x=>'<li>'+x+'</li>').join('')+'</ul>':''}
+  <div class="note">Entry points, floors and objectives come from <a href="https://readyormaps.com" target="_blank" rel="noopener">readyormaps.com</a> (a fan project by serM4rkus; Ready or Not is a trademark of VOID Interactive). Only markers are available, not room layouts or door counts, so distances are straight-line and no route is implied.</div></div>`;
+  return h;
+}
+
 function render(){
   const m=D.missions.find(x=>x.name===$('#mission').value);
   const classes={}; document.querySelectorAll('#classes input').forEach(i=>classes[i.value]=i.checked);
@@ -456,7 +559,7 @@ function render(){
   cfg.topE=rank[0]?rank[0].best.E:null; cfg.topMag=rank[0]?rank[0].w.mag:30;
   let h=missionCard(m);
   if(cfg.preset==='arrest')h+=`<div class="card"><h2>Arrest-focused primary ${D_()}</h2><div class="big">870 Beanbag Shotgun or VPL-25 pepperball</div><div class="note">The sheet calls the beanbag shotgun the "go-to for S ranks" and the VPL-25 "good for S ranks". Carry the lethal pick below as backup for suspects who won't stop.</div></div>`;
-  h+=primarySection(m,rank,cfg)+whySection(m,rank,cfg)+sidearmSection(m,cfg)+armorSection(m)+extrasSection(m,cfg)+mathSection(m,cfg);
+  h+=primarySection(m,rank,cfg)+whySection(m,rank,cfg)+sidearmSection(m,cfg)+armorSection(m)+tacticsSection(m,rank,cfg)+extrasSection(m,cfg)+mathSection(m,cfg);
   $('#out').innerHTML=h;
   $('#out').querySelectorAll('table').forEach(t=>{const w=document.createElement('div');w.className='tw';t.parentNode.insertBefore(w,t);w.appendChild(t);});
 }
