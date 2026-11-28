@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ready or Not - Loadout Calculator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#14171c;--panel:#1d2229;--panel2:#252c35;--line:#343d49;--tx:#e6e9ee;--mut:#9aa5b4;--acc:#4da3ff;--ok:#4cc38a;--warn:#e9b44c;--bad:#ef6a6a;--data:#4da3ff;--judg:#c58bff}
+@media (prefers-color-scheme:light){:root{--bg:#f3f5f8;--panel:#fff;--panel2:#eef1f5;--line:#d5dbe3;--tx:#1d2430;--mut:#5b6777;--acc:#1b6fd1;--ok:#17855a;--warn:#a96d00;--bad:#c13c3c;--data:#1b6fd1;--judg:#7b3fc4}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 -apple-system,"Segoe UI",system-ui,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:18px}
+h1{font-size:22px;margin:0 0 2px} h2{font-size:16px;margin:0 0 8px} h3{font-size:14px;margin:12px 0 6px}
+.sub{color:var(--mut);margin-bottom:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}
+.row{display:flex;gap:14px;flex-wrap:wrap}.row>*{flex:1 1 280px;min-width:0}
+label{display:block;color:var(--mut);font-size:12px;margin:6px 0 2px}
+select,input[type=range]{width:100%}
+select{background:var(--panel2);color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:8px;font-size:14px}
+.chk label{display:inline-flex;align-items:center;gap:5px;margin-right:12px;color:var(--tx);font-size:13px}
+.tag{display:inline-block;font-size:10px;padding:1px 6px;border-radius:9px;border:1px solid;margin-left:5px;vertical-align:middle;letter-spacing:.3px}
+.tag.d{color:var(--data);border-color:var(--data)}.tag.j{color:var(--judg);border-color:var(--judg)}
+.pill{display:inline-block;padding:1px 7px;border-radius:9px;background:var(--panel2);border:1px solid var(--line);font-size:12px;margin:1px 2px 1px 0}
+.pill.ok{color:var(--ok);border-color:var(--ok)}.pill.no{color:var(--bad);border-color:var(--bad)}.pill.warn{color:var(--warn);border-color:var(--warn)}
+.bar{display:flex;height:20px;border-radius:4px;overflow:hidden;border:1px solid var(--line);margin:6px 0}
+.bar div{font-size:11px;text-align:center;color:#fff;line-height:20px;overflow:hidden;white-space:nowrap}
+.a-none{background:#5b6777}.a-L1{background:#4a9d6f}.a-L2{background:#c4a43a;color:#222!important}.a-L3A{background:#d9822b}.a-L4{background:#c0392b}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mut);font-weight:600;font-size:12px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.best{background:linear-gradient(90deg,rgba(77,163,255,.12),transparent)}
+.big{font-size:20px;font-weight:700}
+.kv{display:grid;grid-template-columns:minmax(80px,150px) minmax(0,1fr);gap:3px 10px}.kv>div{overflow-wrap:anywhere}.kv div:nth-child(odd){color:var(--mut)}
+.scorebar{height:6px;background:var(--panel2);border-radius:3px;min-width:60px}.scorebar i{display:block;height:100%;background:var(--acc);border-radius:3px}
+ul{margin:4px 0;padding-left:20px} li{margin:2px 0}
+.warnbox{border-left:3px solid var(--warn);padding:4px 10px;margin:6px 0;background:var(--panel2)}
+.note{color:var(--mut);font-size:12px}
+details summary{cursor:pointer;color:var(--acc);margin:6px 0}
+.legend{font-size:12px;color:var(--mut)}
+a{color:var(--acc)}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.wrap,.card,li,td,.note{overflow-wrap:anywhere}
+body{overflow-x:hidden;-webkit-text-size-adjust:100%}
+select{max-width:100%}
+@media (max-width:600px){.tw table{min-width:520px}th{white-space:nowrap}.wrap{padding:10px}.card{padding:10px}h1{font-size:19px}.big{font-size:17px}th,td{padding:4px 5px}table{font-size:12px}
+ .chk label{margin-bottom:6px}input[type=range]{height:28px}}
+</style>
+</head>
+<body>
+<div id="jsbanner" style="background:#7a1f1f;color:#fff;padding:12px;margin:0;font-size:15px;font-weight:600">
+This page's scripts are not running, so the mission list and results cannot load.
+Open the file in a full web browser (Safari or Chrome) instead of a file preview, mail or cloud-drive viewer, and make sure JavaScript is enabled.
+<span id="jserr" style="display:block;font-weight:400;font-size:12px;margin-top:6px"></span></div>
+<script>window.onerror=function(m,u,l){var e=document.getElementById('jserr');if(e)e.textContent='Script error: '+m+' (line '+l+')';};</script>
+<div class="wrap">
+<h1>Ready or Not - Loadout Calculator</h1>
+<div class="sub">Pick a mission, get a primary weapon, ammo, armor and extras. Built from the community sheet
+<a href="https://docs.google.com/spreadsheets/d/1d89lpFDA9lo_v13iBlnhtuA6DvuUnKfPaeo0d4RBGJ4" target="_blank" rel="noopener">"Ready Or Not: Mechanics, Damage, and Suspects"</a>
+(standard difficulty, game v1.5+). Works offline - all data is embedded.
+<span class="tag d">DATA</span> = taken directly from the sheet &nbsp; <span class="tag j">JUDGMENT</span> = my call / weighting, adjust the sliders.</div>
+
+<div class="card">
+  <div class="row">
+    <div>
+      <label for="mission">Mission</label>
+      <select id="mission"></select>
+      <label for="preset">Priority preset</label>
+      <select id="preset">
+        <option value="balanced">Balanced (default)</option>
+        <option value="lethal">Max lethality / speed</option>
+        <option value="control">Control &amp; mobility (low recoil, low drag)</option>
+        <option value="arrest">Arrest-focused / S-rank</option>
+      </select>
+      <label>Primary weapon classes considered</label>
+      <div class="chk" id="classes"></div>
+    </div>
+    <div>
+      <label for="limb">Share of your hits that land on limbs: <b id="limbV"></b> <span class="tag j">JUDGMENT</span></label>
+      <input type="range" id="limb" min="0" max="60" value="20">
+      <label for="pel">Buckshot: share of 8 pellets that hit at fighting range: <b id="pelV"></b> <span class="tag j">JUDGMENT</span></label>
+      <input type="range" id="pel" min="25" max="100" value="75">
+      <label for="party">Players in your team: <b id="partyV"></b></label>
+      <input type="range" id="party" min="1" max="5" value="4">
+      <label for="acc">Your overall hit rate (for ammo count): <b id="accV"></b> <span class="tag j">JUDGMENT</span></label>
+      <input type="range" id="acc" min="15" max="80" value="40">
+    </div>
+  </div>
+</div>
+
+<div id="out"></div>
+
+<div class="card note">
+<b>Caveats.</b> The sheet is a community document ("IN PROGRESS", partly author opinion) and games patch; verify anything critical.
+Suspects use AP ammo only (buckshot for shotguns) except where noted; armor mixes are the sheet's text turned into percentages (rounded where the sheet says "majority / some").
+Weight/speed penalties are ignored by request (they are noted where relevant). Multiplayer co-op, standard difficulty; hard-mode numbers are not used.
+</div>
+</div>
+
+<script>
+document.getElementById('jsbanner').style.display='none';
+const D = {"dmg":{"generic":{"health":320,"ammo":{"5.56x45|AP":{"cal":"5.56x45","type":"AP","headMult":6,"torsoDmg":"122.5","limbDmg":"36.75","sti":{"limbs":5,"torso":2,"L1":2,"L2":2,"L3A":2,"L4":2}},"5.56x45|JHP":{"cal":"5.56x45","type":"JHP","headMult":6,"torsoDmg":"132.5","limbDmg":"92.75","sti":{"limbs":2,"torso":2,"L1":2,"L2":2,"L3A":6,"L4":7}},".300BLK|AP":{"cal":".300BLK","type":"AP","headMult":6,"torsoDmg":"135","limbDmg":"40.5","sti":{"limbs":4,"torso":2,"L1":2,"L2":2,"L3A":2,"L4":2}},".300BLK|JHP":{"cal":".300BLK","type":"JHP","headMult":6,"torsoDmg":"145","limbDmg":"101.5","sti":{"limbs":2,"torso":2,"L1":2,"L2":2,"L3A":2,"L4":6}},"7.62x39|AP":{"cal":"7.62x39","type":"AP","headMult":6,"torsoDmg":"135","limbDmg":"40.5","sti":{"limbs":4,"torso":2,"L1":2,"L2":2,"L3A":2,"L4":2}},"7.62x39|JHP":{"cal":"7.62x39","type":"JHP","headMult":6,"torsoDmg":"145","limbDmg":"101.5","sti":{"limbs":2,"torso":2,"L1":2,"L2":2,"L3A":2,"L4":6}},"6.5x48|AP":{"cal":"6.5x48","type":"AP","headMult":6,"torsoDmg":"140","limbDmg":"42","sti":{"limbs":4,"torso":2,"L1":2,"L2":2,"L3A":2,"L4":2}},"6.5x48|JHP":{"cal":"6.5x48","type":"JHP","headMult":6,"torsoDmg":"160","limbDmg":"112","sti":{"limbs":2,"torso":1,"L1":1,"L2":1,"L3A":1,"L4":5}},"7.62x51|AP":{"cal":"7.62x51","type":"AP","headMult":6,"torsoDmg":"160","limbDmg":"48","sti":{"limbs":4,"torso":1,"L1":1,"L2":1,"L3A":1,"L4":1}},"7.62x51|JHP":{"cal":"7.62x51","type":"JHP","headMult":6,"torsoDmg":"180","limbDmg":"126","sti":{"limbs":2,"torso":1,"L1":1,"L2":1,"L3A":1,"L4":5}},"12g Slug":{"cal":"12g Slug","type":"","headMult":3,"torsoDmg":"250","limbDmg":"62.5","sti":{"limbs":3,"torso":1,"L1":1,"L2":1,"L3A":1,"L4":4}},"12g Buckshot":{"cal":"12g Buckshot","type":"","headMult":3,"torsoDmg":"40 * 8 (320)","limbDmg":"40 * 8 (320)","sti":{"limbs":{"pel":4},"torso":{"pel":4},"L1":{"pel":4},"L2":{"pel":16},"L3A":{"pel":20},"L4":{"pel":20}}},"9mm|AP":{"cal":"9mm","type":"AP","headMult":6,"torsoDmg":"70","limbDmg":"21","sti":{"limbs":8,"torso":3,"L1":3,"L2":3,"L3A":9,"L4":10}},"9mm|JHP":{"cal":"9mm","type":"JHP","headMult":6,"torsoDmg":"80","limbDmg":"56","sti":{"limbs":3,"torso":3,"L1":6,"L2":9,"L3A":11,"L4":11}},".45ACP|AP":{"cal":".45ACP","type":"AP","headMult":6,"torsoDmg":"90","limbDmg":"27","sti":{"limbs":6,"torso":2,"L1":2,"L2":2,"L3A":9,"L4":9}},".45ACP|JHP":{"cal":".45ACP","type":"JHP","headMult":6,"torsoDmg":"100","limbDmg":"70","sti":{"limbs":3,"torso":2,"L1":4,"L2":7,"L3A":8,"L4":8}},"10mm|AP":{"cal":"10mm","type":"AP","headMult":6,"torsoDmg":"90","limbDmg":"27","sti":{"limbs":6,"torso":2,"L1":2,"L2":2,"L3A":9,"L4":9}},"10mm|JHP":{"cal":"10mm","type":"JHP","headMult":6,"torsoDmg":"100","limbDmg":"70","sti":{"limbs":3,"torso":2,"L1":4,"L2":7,"L3A":8,"L4":8}},".357|AP":{"cal":".357","type":"AP","headMult":6,"torsoDmg":"160","limbDmg":"48","sti":{"limbs":4,"torso":1,"L1":1,"L2":1,"L3A":5,"L4":5}},".357|JHP":{"cal":".357","type":"JHP","headMult":6,"torsoDmg":"175","limbDmg":"122.5","sti":{"limbs":2,"torso":1,"L1":1,"L2":4,"L3A":5,"L4":5}},"4.6x30|AP":{"cal":"4.6x30","type":"AP","headMult":6,"torsoDmg":"70","limbDmg":"21","sti":{"limbs":8,"torso":3,"L1":3,"L2":3,"L3A":3,"L4":8}},"4.6x30|JHP":{"cal":"4.6x30","type":"JHP","headMult":6,"torsoDmg":"80","limbDmg":"56","sti":{"limbs":3,"torso":2,"L1":2,"L2":2,"L3A":6,"L4":7}},"5.7x28|AP":{"cal":"5.7x28","type":"AP","headMult":6,"torsoDmg":"70","limbDmg":"21","sti":{"limbs":8,"torso":3,"L1":3,"L2":3,"L3A":3,"L4":8}},"5.7x28|JHP":{"cal":"5.7x28","type":"JHP","headMult":6,"torsoDmg":"80","limbDmg":"56","sti":{"limbs":3,"torso":2,"L1":2,"L2":2,"L3A":6,"L4":7}},".50AE|AP":{"cal":".50AE","type":"AP","headMult":7,"torsoDmg":"100","limbDmg":"300","sti":{"limbs":2,"torso":2,"L1":1,"L2":1,"L3A":1,"L4":2}},".50AE|JHP":{"cal":".50AE","type":"JHP","headMult":7,"torsoDmg":"110","limbDmg":"495","sti":{"limbs":1,"torso":1,"L1":1,"L2":1,"L3A":1,"L4":2}}},"maps":null},"thank you":{"health":360,"ammo":{"5.56x45|AP":{"cal":"5.56x45","type":"AP","headMult":6,"torsoDmg":"122.5","limbDmg":"36.75","sti":{"limbs":5,"torso":2,"L1":null,"L2":null,"L3A":null,"L4":null}},"5.56x45|JHP":{"cal":"5.56x45","type":"JHP","headMult":6,"torsoDmg":"132.5","limbDmg":"92.75","sti":{"limbs":2,"torso":2,"L1":null,"L2":null,"L3A":null,"L4":null}},".300BLK|AP":{"cal":".300BLK","type":"AP","headMult":6,"torsoDmg":"135","limbDmg":"40.5","sti":{"limbs":5,"torso":2,"L1":null,"L2":null,"L3A":null,"L4":null}},".300BLK|JHP":{"cal":".300BLK","type":"JHP","headMult":6,"torsoDmg":"145","limbDmg":"101.5","sti":{"limbs":2,"torso":2,"L1":null,"L2":null,"L3A":null,"L4":null}},"7.62x39|AP":{"cal":"7.62x39","type":"AP","headMult":6,"torsoDmg":"135","limbDmg":"40.5","sti":{"limbs":5,"torso":2,"L1":null,"L2":null,"L3A":null,"L4":null}},"7.62x39|JHP":{"cal":"7.62x39","type":"JHP","headMult":6,"torsoDmg":"145","limbDmg":"101.5","sti":{"limbs":2,"torso":2,"L1":null,"L2":null,"L3A":null,"L4":null}},"6.5x48|AP":{"cal":"6.5x48","type":"AP","headMult":6,"torsoDmg":"140","limbDmg":"42","sti":{"limbs":5,"torso":2,"L1":null,"L2":null,"L3A":null,"L4":null}},"6.5x48|JHP":{"cal":"6.5x48","type":"JHP","headMult":6,"torsoDmg":"160","limbDmg":"112","sti":{"limbs":2,"torso":2,"L1":null,"L2":null,"L3A":null,"L4":null}},"7.62x51|AP":{"cal":"7.62x51","type":"AP","headMult":6,"torsoDmg":"160","limbDmg":"48","sti":{"limbs":4,"torso":2,"L1":null,"L2":null,"L3A":null,"L4":null}},"7.62x51|JHP":{"cal":"7.62x51","type":"JHP","headMult":6,"torsoDmg":"180","limbDmg":"126","sti":{"limbs":2,"torso":1,"L1":null,"L2":null,"L3A":null,"L4":null}},"12g Slug":{"cal":"12g Slug","type":"","headMult":3,"torsoDmg":"250","limbDmg":"62.5","sti":{"limbs":3,"torso":1,"L1":null,"L2":null,"L3A":null,"L4":null}},"12g Buckshot":{"cal":"12g Buckshot","type":"","headMult":3,"torsoDmg":"40 * 8 (320)","limbDmg":"40 * 8 (320)","sti":{"limbs":{"pel":5},"torso":{"pel":5},"L1":null,"L2":null,"L3A":null,"L4":null}},"9mm|AP":{"cal":"9mm","type":"AP","headMult":6,"torsoDmg":"70","limbDmg":"21","sti":{"limbs":9,"torso":3,"L1":null,"L2":null,"L3A":null,"L4":null}},"9mm|JHP":{"cal":"9mm","type":"JHP","headMult":6,"torsoDmg":"80","limbDmg":"56","sti":{"limbs":4,"torso":3,"L1":null,"L2":null,"L3A":null,"L4":null}},".45ACP|AP":{"cal":".45ACP","type":"AP","headMult":6,"torsoDmg":"90","limbDmg":"27","sti":{"limbs":7,"torso":2,"L1":null,"L2":null,"L3A":null,"L4":null}},".45ACP|JHP":{"cal":".45ACP","type":"JHP","headMult":6,"torsoDmg":"100","limbDmg":"70","sti":{"limbs":3,"torso":2,"L1":null,"L2":null,"L3A":null,"L4":null}},"10mm|AP":{"cal":"10mm","type":"AP","headMult":6,"torsoDmg":"90","limbDmg":"27","sti":{"limbs":7,"torso":2,"L1":null,"L2":null,"L3A":null,"L4":null}},"10mm|JHP":{"cal":"10mm","type":"JHP","headMult":6,"torsoDmg":"100","limbDmg":"70","sti":{"limbs":3,"torso":2,"L1":null,"L2":null,"L3A":null,"L4":null}},".357|AP":{"cal":".357","type":"AP","headMult":6,"torsoDmg":"160","limbDmg":"48","sti":{"limbs":4,"torso":2,"L1":null,"L2":null,"L3A":null,"L4":null}},".357|JHP":{"cal":".357","type":"JHP","headMult":6,"torsoDmg":"175","limbDmg":"122.5","sti":{"limbs":2,"torso":2,"L1":null,"L2":null,"L3A":null,"L4":null}},"4.6x30|AP":{"cal":"4.6x30","type":"AP","headMult":6,"torsoDmg":"70","limbDmg":"21","sti":{"limbs":9,"torso":3,"L1":null,"L2":null,"L3A":null,"L4":null}},"4.6x30|JHP":{"cal":"4.6x30","type":"JHP","headMult":6,"torsoDmg":"80","limbDmg":"56","sti":{"limbs":4,"torso":3,"L1":null,"L2":null,"L3A":null,"L4":null}},"5.7x28|AP":{"cal":"5.7x28","type":"AP","headMult":6,"torsoDmg":"70","limbDmg":"21","sti":{"limbs":9,"torso":3,"L1":null,"L2":null,"L3A":null,"L4":null}},"5.7x28|JHP":{"cal":"5.7x28","type":"JHP","headMult":6,"torsoDmg":"80","limbDmg":"56","sti":{"limbs":4,"torso":3,"L1":null,"L2":null,"L3A":null,"L4":null}},".50AE|AP":{"cal":".50AE","type":"AP","headMult":7,"torsoDmg":"100","limbDmg":"300","sti":{"limbs":2,"torso":2,"L1":1,"L2":1,"L3A":1,"L4":2}},".50AE|JHP":{"cal":".50AE","type":"JHP","headMult":7,"torsoDmg":"110","limbDmg":"495","sti":{"limbs":1,"torso":1,"L1":1,"L2":1,"L3A":1,"L4":2}}},"maps":["Thank You, Come Again"]},"narcos":{"health":380,"ammo":{"5.56x45|AP":{"cal":"5.56x45","type":"AP","headMult":6,"torsoDmg":"122.5","limbDmg":"36.75","sti":{"limbs":6,"torso":2,"L1":null,"L2":null,"L3A":2,"L4":2}},"5.56x45|JHP":{"cal":"5.56x45","type":"JHP","headMult":6,"torsoDmg":"132.5","limbDmg":"92.75","sti":{"limbs":3,"torso":2,"L1":null,"L2":null,"L3A":6,"L4":7}},".300BLK|AP":{"cal":".300BLK","type":"AP","headMult":6,"torsoDmg":"135","limbDmg":"40.5","sti":{"limbs":5,"torso":2,"L1":null,"L2":null,"L3A":2,"L4":2}},".300BLK|JHP":{"cal":".300BLK","type":"JHP","headMult":6,"torsoDmg":"145","limbDmg":"101.5","sti":{"limbs":2,"torso":2,"L1":null,"L2":null,"L3A":2,"L4":7}},"7.62x39|AP":{"cal":"7.62x39","type":"AP","headMult":6,"torsoDmg":"135","limbDmg":"40.5","sti":{"limbs":5,"torso":2,"L1":null,"L2":null,"L3A":2,"L4":2}},"7.62x39|JHP":{"cal":"7.62x39","type":"JHP","headMult":6,"torsoDmg":"145","limbDmg":"101.5","sti":{"limbs":2,"torso":2,"L1":null,"L2":null,"L3A":2,"L4":7}},"6.5x48|AP":{"cal":"6.5x48","type":"AP","headMult":6,"torsoDmg":"140","limbDmg":"42","sti":{"limbs":5,"torso":2,"L1":null,"L2":null,"L3A":2,"L4":2}},"6.5x48|JHP":{"cal":"6.5x48","type":"JHP","headMult":6,"torsoDmg":"160","limbDmg":"112","sti":{"limbs":2,"torso":2,"L1":null,"L2":null,"L3A":2,"L4":6}},"7.62x51|AP":{"cal":"7.62x51","type":"AP","headMult":6,"torsoDmg":"160","limbDmg":"48","sti":{"limbs":4,"torso":2,"L1":null,"L2":null,"L3A":2,"L4":2}},"7.62x51|JHP":{"cal":"7.62x51","type":"JHP","headMult":6,"torsoDmg":"180","limbDmg":"126","sti":{"limbs":2,"torso":2,"L1":null,"L2":null,"L3A":2,"L4":6}},"12g Slug":{"cal":"12g Slug","type":"","headMult":3,"torsoDmg":"250","limbDmg":"62.5","sti":{"limbs":4,"torso":1,"L1":null,"L2":null,"L3A":1,"L4":4}},"12g Buckshot":{"cal":"12g Buckshot","type":"","headMult":3,"torsoDmg":"40 * 8 (320)","limbDmg":"40 * 8 (320)","sti":{"limbs":{"pel":5},"torso":{"pel":5},"L1":null,"L2":null,"L3A":{"pel":24},"L4":{"pel":24}}},"9mm|AP":{"cal":"9mm","type":"AP","headMult":6,"torsoDmg":"70","limbDmg":"21","sti":{"limbs":10,"torso":3,"L1":null,"L2":null,"L3A":10,"L4":10}},"9mm|JHP":{"cal":"9mm","type":"JHP","headMult":6,"torsoDmg":"80","limbDmg":"56","sti":{"limbs":4,"torso":3,"L1":null,"L2":null,"L3A":11,"L4":12}},".45ACP|AP":{"cal":".45ACP","type":"AP","headMult":6,"torsoDmg":"90","limbDmg":"27","sti":{"limbs":8,"torso":3,"L1":null,"L2":null,"L3A":10,"L4":11}},".45ACP|JHP":{"cal":".45ACP","type":"JHP","headMult":6,"torsoDmg":"100","limbDmg":"70","sti":{"limbs":3,"torso":2,"L1":null,"L2":null,"L3A":10,"L4":10}},"10mm|AP":{"cal":"10mm","type":"AP","headMult":6,"torsoDmg":"90","limbDmg":"27","sti":{"limbs":8,"torso":3,"L1":null,"L2":null,"L3A":9,"L4":10}},"10mm|JHP":{"cal":"10mm","type":"JHP","headMult":6,"torsoDmg":"100","limbDmg":"70","sti":{"limbs":3,"torso":2,"L1":null,"L2":null,"L3A":10,"L4":10}},".357|AP":{"cal":".357","type":"AP","headMult":6,"torsoDmg":"160","limbDmg":"48","sti":{"limbs":4,"torso":2,"L1":null,"L2":null,"L3A":6,"L4":6}},".357|JHP":{"cal":".357","type":"JHP","headMult":6,"torsoDmg":"175","limbDmg":"122.5","sti":{"limbs":2,"torso":2,"L1":null,"L2":null,"L3A":6,"L4":6}},"4.6x30|AP":{"cal":"4.6x30","type":"AP","headMult":6,"torsoDmg":"70","limbDmg":"21","sti":{"limbs":10,"torso":3,"L1":null,"L2":null,"L3A":3,"L4":8}},"4.6x30|JHP":{"cal":"4.6x30","type":"JHP","headMult":6,"torsoDmg":"80","limbDmg":"56","sti":{"limbs":4,"torso":3,"L1":null,"L2":null,"L3A":7,"L4":8}},"5.7x28|AP":{"cal":"5.7x28","type":"AP","headMult":6,"torsoDmg":"70","limbDmg":"21","sti":{"limbs":10,"torso":3,"L1":null,"L2":null,"L3A":3,"L4":8}},"5.7x28|JHP":{"cal":"5.7x28","type":"JHP","headMult":6,"torsoDmg":"80","limbDmg":"56","sti":{"limbs":4,"torso":3,"L1":null,"L2":null,"L3A":7,"L4":8}},".50AE|AP":{"cal":".50AE","type":"AP","headMult":7,"torsoDmg":"100","limbDmg":"300","sti":{"limbs":2,"torso":2,"L1":1,"L2":1,"L3A":1,"L4":2}},".50AE|JHP":{"cal":".50AE","type":"JHP","headMult":7,"torsoDmg":"110","limbDmg":"495","sti":{"limbs":1,"torso":1,"L1":1,"L2":1,"L3A":1,"L4":2}}},"maps":["Narcos"]},"ides of march":{"health":400,"ammo":{"5.56x45|AP":{"cal":"5.56x45","type":"AP","headMult":6,"torsoDmg":"122.5","limbDmg":"36.75","sti":{"limbs":6,"torso":2,"L1":null,"L2":2,"L3A":2,"L4":2}},"5.56x45|JHP":{"cal":"5.56x45","type":"JHP","headMult":6,"torsoDmg":"132.5","limbDmg":"92.75","sti":{"limbs":3,"torso":2,"L1":null,"L2":2,"L3A":6,"L4":7}},".300BLK|AP":{"cal":".300BLK","type":"AP","headMult":6,"torsoDmg":"135","limbDmg":"40.5","sti":{"limbs":5,"torso":2,"L1":null,"L2":2,"L3A":2,"L4":2}},".300BLK|JHP":{"cal":".300BLK","type":"JHP","headMult":6,"torsoDmg":"145","limbDmg":"101.5","sti":{"limbs":2,"torso":2,"L1":null,"L2":2,"L3A":2,"L4":7}},"7.62x39|AP":{"cal":"7.62x39","type":"AP","headMult":6,"torsoDmg":"135","limbDmg":"40.5","sti":{"limbs":5,"torso":2,"L1":null,"L2":2,"L3A":2,"L4":2}},"7.62x39|JHP":{"cal":"7.62x39","type":"JHP","headMult":6,"torsoDmg":"145","limbDmg":"101.5","sti":{"limbs":2,"torso":2,"L1":null,"L2":2,"L3A":2,"L4":7}},"6.5x48|AP":{"cal":"6.5x48","type":"AP","headMult":6,"torsoDmg":"140","limbDmg":"42","sti":{"limbs":5,"torso":2,"L1":null,"L2":2,"L3A":2,"L4":2}},"6.5x48|JHP":{"cal":"6.5x48","type":"JHP","headMult":6,"torsoDmg":"160","limbDmg":"112","sti":{"limbs":2,"torso":2,"L1":null,"L2":2,"L3A":2,"L4":7}},"7.62x51|AP":{"cal":"7.62x51","type":"AP","headMult":6,"torsoDmg":"160","limbDmg":"48","sti":{"limbs":5,"torso":2,"L1":null,"L2":2,"L3A":2,"L4":2}},"7.62x51|JHP":{"cal":"7.62x51","type":"JHP","headMult":6,"torsoDmg":"180","limbDmg":"126","sti":{"limbs":2,"torso":2,"L1":null,"L2":2,"L3A":2,"L4":6}},"12g Slug":{"cal":"12g Slug","type":"","headMult":3,"torsoDmg":"250","limbDmg":"62.5","sti":{"limbs":4,"torso":1,"L1":null,"L2":1,"L3A":1,"L4":4}},"12g Buckshot":{"cal":"12g Buckshot","type":"","headMult":3,"torsoDmg":"40 * 8 (320)","limbDmg":"40 * 8 (320)","sti":{"limbs":{"pel":5},"torso":{"pel":5},"L1":null,"L2":{"pel":20},"L3A":{"pel":25},"L4":{"pel":25}}},"9mm|AP":{"cal":"9mm","type":"AP","headMult":6,"torsoDmg":"70","limbDmg":"21","sti":{"limbs":10,"torso":3,"L1":null,"L2":3,"L3A":10,"L4":11}},"9mm|JHP":{"cal":"9mm","type":"JHP","headMult":6,"torsoDmg":"80","limbDmg":"56","sti":{"limbs":4,"torso":3,"L1":null,"L2":9,"L3A":11,"L4":13}},".45ACP|AP":{"cal":".45ACP","type":"AP","headMult":6,"torsoDmg":"90","limbDmg":"27","sti":{"limbs":8,"torso":3,"L1":null,"L2":3,"L3A":10,"L4":11}},".45ACP|JHP":{"cal":".45ACP","type":"JHP","headMult":6,"torsoDmg":"100","limbDmg":"70","sti":{"limbs":3,"torso":2,"L1":null,"L2":8,"L3A":10,"L4":10}},"10mm|AP":{"cal":"10mm","type":"AP","headMult":6,"torsoDmg":"90","limbDmg":"27","sti":{"limbs":8,"torso":3,"L1":null,"L2":3,"L3A":9,"L4":10}},"10mm|JHP":{"cal":"10mm","type":"JHP","headMult":6,"torsoDmg":"100","limbDmg":"70","sti":{"limbs":3,"torso":2,"L1":null,"L2":8,"L3A":10,"L4":10}},".357|AP":{"cal":".357","type":"AP","headMult":6,"torsoDmg":"160","limbDmg":"48","sti":{"limbs":5,"torso":2,"L1":null,"L2":2,"L3A":6,"L4":7}},".357|JHP":{"cal":".357","type":"JHP","headMult":6,"torsoDmg":"175","limbDmg":"122.5","sti":{"limbs":2,"torso":2,"L1":null,"L2":5,"L3A":6,"L4":6}},"4.6x30|AP":{"cal":"4.6x30","type":"AP","headMult":6,"torsoDmg":"70","limbDmg":"21","sti":{"limbs":10,"torso":3,"L1":null,"L2":3,"L3A":3,"L4":8}},"4.6x30|JHP":{"cal":"4.6x30","type":"JHP","headMult":6,"torsoDmg":"80","limbDmg":"56","sti":{"limbs":4,"torso":3,"L1":null,"L2":3,"L3A":7,"L4":8}},"5.7x28|AP":{"cal":"5.7x28","type":"AP","headMult":6,"torsoDmg":"70","limbDmg":"21","sti":{"limbs":10,"torso":3,"L1":null,"L2":3,"L3A":3,"L4":8}},"5.7x28|JHP":{"cal":"5.7x28","type":"JHP","headMult":6,"torsoDmg":"80","limbDmg":"56","sti":{"limbs":4,"torso":3,"L1":null,"L2":3,"L3A":7,"L4":8}},".50AE|AP":{"cal":".50AE","type":"AP","headMult":7,"torsoDmg":"100","limbDmg":"300","sti":{"limbs":2,"torso":2,"L1":1,"L2":1,"L3A":1,"L4":2}},".50AE|JHP":{"cal":".50AE","type":"JHP","headMult":7,"torsoDmg":"110","limbDmg":"495","sti":{"limbs":1,"torso":1,"L1":1,"L2":1,"L3A":1,"L4":2}}},"maps":["Ides Of March","Elephant","Sins Of The Father","Relapse"]},"a lethal obsession":{"health":500,"ammo":{"5.56x45|AP":{"cal":"5.56x45","type":"AP","headMult":6,"torsoDmg":"122.5","limbDmg":"36.75","sti":{"limbs":7,"torso":3,"L1":null,"L2":null,"L3A":3,"L4":null}},"5.56x45|JHP":{"cal":"5.56x45","type":"JHP","headMult":6,"torsoDmg":"132.5","limbDmg":"92.75","sti":{"limbs":3,"torso":2,"L1":null,"L2":null,"L3A":6,"L4":null}},".300BLK|AP":{"cal":".300BLK","type":"AP","headMult":6,"torsoDmg":"135","limbDmg":"40.5","sti":{"limbs":7,"torso":2,"L1":null,"L2":null,"L3A":2,"L4":null}},".300BLK|JHP":{"cal":".300BLK","type":"JHP","headMult":6,"torsoDmg":"145","limbDmg":"101.5","sti":{"limbs":3,"torso":2,"L1":null,"L2":null,"L3A":2,"L4":null}},"7.62x39|AP":{"cal":"7.62x39","type":"AP","headMult":6,"torsoDmg":"135","limbDmg":"40.5","sti":{"limbs":7,"torso":2,"L1":null,"L2":null,"L3A":2,"L4":null}},"7.62x39|JHP":{"cal":"7.62x39","type":"JHP","headMult":6,"torsoDmg":"145","limbDmg":"101.5","sti":{"limbs":3,"torso":2,"L1":null,"L2":null,"L3A":2,"L4":null}},"6.5x48|AP":{"cal":"6.5x48","type":"AP","headMult":6,"torsoDmg":"140","limbDmg":"42","sti":{"limbs":6,"torso":2,"L1":null,"L2":null,"L3A":2,"L4":null}},"6.5x48|JHP":{"cal":"6.5x48","type":"JHP","headMult":6,"torsoDmg":"160","limbDmg":"112","sti":{"limbs":3,"torso":2,"L1":null,"L2":null,"L3A":2,"L4":null}},"7.62x51|AP":{"cal":"7.62x51","type":"AP","headMult":6,"torsoDmg":"160","limbDmg":"48","sti":{"limbs":6,"torso":2,"L1":null,"L2":null,"L3A":2,"L4":null}},"7.62x51|JHP":{"cal":"7.62x51","type":"JHP","headMult":6,"torsoDmg":"180","limbDmg":"126","sti":{"limbs":2,"torso":2,"L1":null,"L2":null,"L3A":2,"L4":null}},"12g Slug":{"cal":"12g Slug","type":"","headMult":3,"torsoDmg":"250","limbDmg":"62.5","sti":{"limbs":4,"torso":1,"L1":null,"L2":null,"L3A":1,"L4":null}},"12g Buckshot":{"cal":"12g Buckshot","type":"","headMult":3,"torsoDmg":"40","limbDmg":"40","sti":{"limbs":{"pel":7},"torso":{"pel":7},"L1":null,"L2":null,"L3A":{"pel":32},"L4":null}},"9mm|AP":{"cal":"9mm","type":"AP","headMult":6,"torsoDmg":"70","limbDmg":"21","sti":{"limbs":12,"torso":4,"L1":null,"L2":null,"L3A":10,"L4":null}},"9mm|JHP":{"cal":"9mm","type":"JHP","headMult":6,"torsoDmg":"80","limbDmg":"56","sti":{"limbs":5,"torso":4,"L1":null,"L2":null,"L3A":12,"L4":null}},".45ACP|AP":{"cal":".45ACP","type":"AP","headMult":6,"torsoDmg":"90","limbDmg":"27","sti":{"limbs":10,"torso":3,"L1":null,"L2":null,"L3A":10,"L4":null}},".45ACP|JHP":{"cal":".45ACP","type":"JHP","headMult":6,"torsoDmg":"100","limbDmg":"70","sti":{"limbs":4,"torso":3,"L1":null,"L2":null,"L3A":13,"L4":null}},"10mm|AP":{"cal":"10mm","type":"AP","headMult":6,"torsoDmg":"90","limbDmg":"27","sti":{"limbs":10,"torso":3,"L1":null,"L2":null,"L3A":10,"L4":null}},"10mm|JHP":{"cal":"10mm","type":"JHP","headMult":6,"torsoDmg":"100","limbDmg":"70","sti":{"limbs":4,"torso":3,"L1":null,"L2":null,"L3A":11,"L4":null}},".357|AP":{"cal":".357","type":"AP","headMult":6,"torsoDmg":"160","limbDmg":"48","sti":{"limbs":6,"torso":2,"L1":null,"L2":null,"L3A":6,"L4":null}},".357|JHP":{"cal":".357","type":"JHP","headMult":6,"torsoDmg":"175","limbDmg":"122.5","sti":{"limbs":3,"torso":2,"L1":null,"L2":null,"L3A":6,"L4":null}},"4.6x30|AP":{"cal":"4.6x30","type":"AP","headMult":6,"torsoDmg":"70","limbDmg":"21","sti":{"limbs":12,"torso":4,"L1":null,"L2":null,"L3A":4,"L4":null}},"4.6x30|JHP":{"cal":"4.6x30","type":"JHP","headMult":6,"torsoDmg":"80","limbDmg":"56","sti":{"limbs":5,"torso":4,"L1":null,"L2":null,"L3A":8,"L4":null}},"5.7x28|AP":{"cal":"5.7x28","type":"AP","headMult":6,"torsoDmg":"70","limbDmg":"21","sti":{"limbs":12,"torso":4,"L1":null,"L2":null,"L3A":4,"L4":null}},"5.7x28|JHP":{"cal":"5.7x28","type":"JHP","headMult":6,"torsoDmg":"80","limbDmg":"56","sti":{"limbs":5,"torso":4,"L1":null,"L2":null,"L3A":8,"L4":null}},".50AE|AP":{"cal":".50AE","type":"AP","headMult":7,"torsoDmg":"100","limbDmg":"300","sti":{"limbs":2,"torso":2,"L1":1,"L2":1,"L3A":1,"L4":2}},".50AE|JHP":{"cal":".50AE","type":"JHP","headMult":7,"torsoDmg":"110","limbDmg":"495","sti":{"limbs":1,"torso":1,"L1":1,"L2":1,"L3A":1,"L4":2}}},"maps":["A Lethal Obsession"]}},"ammoRef":{"5.56x45|AP":{"limbEffective":false,"pen":4,"matPower":"High (700)","bleed":"10%"},"5.56x45|JHP":{"limbEffective":true,"pen":2,"matPower":"Low (175)","bleed":"20%"},".300BLK|AP":{"limbEffective":false,"pen":4,"matPower":"High (550)","bleed":"10%"},".300BLK|JHP":{"limbEffective":true,"pen":3,"matPower":"Low (185)","bleed":"20%"},"7.62x39|AP":{"limbEffective":false,"pen":4,"matPower":"High (700)","bleed":"10%"},"7.62x39|JHP":{"limbEffective":true,"pen":3,"matPower":"Med (300)","bleed":"20%"},"6.5x48|AP":{"limbEffective":false,"pen":4,"matPower":"High (700)","bleed":"10%"},"6.5x48|JHP":{"limbEffective":true,"pen":3,"matPower":"Med-High (350)","bleed":"10%"},"7.62x51|AP":{"limbEffective":false,"pen":4,"matPower":"Extreme (1250)","bleed":"100%"},"7.62x51|JHP":{"limbEffective":true,"pen":3,"matPower":"High (600)","bleed":"100%"},"9mm|AP":{"limbEffective":false,"pen":2,"matPower":"Med (250)","bleed":"5%"},"9mm|JHP":{"limbEffective":true,"pen":0,"matPower":"Low (100)","bleed":"20%"},".45ACP|AP":{"limbEffective":false,"pen":2,"matPower":"Med (300)","bleed":"10%"},".45ACP|JHP":{"limbEffective":true,"pen":0,"matPower":"Low (110)","bleed":"5%"},"10mm|AP":{"limbEffective":false,"pen":2,"matPower":"Med-High (400)","bleed":"10%"},"10mm|JHP":{"limbEffective":true,"pen":0,"matPower":"Low (80)","bleed":"5%"},".357|AP":{"limbEffective":false,"pen":2,"matPower":"Med-High (400)","bleed":"10%"},".357|JHP":{"limbEffective":true,"pen":1,"matPower":"Low (150)","bleed":"20%"},".50AE|AP":{"limbEffective":true,"pen":3,"matPower":"Med (300)","bleed":"100%"},".50AE|JHP":{"limbEffective":true,"pen":0,"matPower":"Low (110)","bleed":"100%"},"4.6x30|AP":{"limbEffective":false,"pen":3,"matPower":"Med-High (350)","bleed":"10%"},"4.6x30|JHP":{"limbEffective":true,"pen":2,"matPower":"Low (135)","bleed":"20%"},"5.7x28|AP":{"limbEffective":false,"pen":3,"matPower":"Med (250)","bleed":"10%"},"5.7x28|JHP":{"limbEffective":true,"pen":2,"matPower":"Low (100)","bleed":"20%"},"12g Slug":{"limbEffective":false,"pen":3,"matPower":"High (750)","bleed":"100%"},"12g Buckshot":{"limbEffective":true,"pen":1,"matPower":"Low (150)","bleed":""}},"range":{"5.56x45|AP":{"dmg60":"122.5","dmg277":"110","stagFlesh":"20%","stagArmor":"85%"},"5.56x45|JHP":{"dmg60":"132.5","dmg277":"112.5","stagFlesh":"50%","stagArmor":"85%"},".300BLK|AP":{"dmg60":"135","dmg277":"115","stagFlesh":"20%","stagArmor":"90%"},".300BLK|JHP":{"dmg60":"145","dmg277":"130","stagFlesh":"60%","stagArmor":"90%"},"7.62x39|AP":{"dmg60":"135","dmg277":"115","stagFlesh":"20%","stagArmor":"90%"},"7.62x39|JHP":{"dmg60":"145","dmg277":"130","stagFlesh":"60%","stagArmor":"90%"},"7.62x51|AP":{"dmg60":"160","dmg277":"145","stagFlesh":"20%","stagArmor":"100%"},"7.62x51|JHP":{"dmg60":"180","dmg277":"147.5","stagFlesh":"60%","stagArmor":"100%"},"6.5x48|AP":{"dmg60":"140","dmg277":"125","stagFlesh":"20%","stagArmor":"85%"},"6.5x48|JHP":{"dmg60":"160","dmg277":"130","stagFlesh":"60%","stagArmor":"85%"},"9mm|AP":{"dmg60":"70","dmg277":"65","stagFlesh":"20%","stagArmor":"7.5%"},"9mm|JHP":{"dmg60":"80","dmg277":"75","stagFlesh":"20%","stagArmor":"7.5%"},".45ACP|AP":{"dmg60":"90","dmg277":"50","stagFlesh":"20%","stagArmor":"12.5%"},".45ACP|JHP":{"dmg60":"100","dmg277":"60","stagFlesh":"30%","stagArmor":"12.5%"},".357|AP":{"dmg60":"160","dmg277":"145","stagFlesh":"20%","stagArmor":"75%"},".357|JHP":{"dmg60":"175","dmg277":"145","stagFlesh":"35%","stagArmor":"75%"},"10mm|AP":{"dmg60":"90","dmg277":"50","stagFlesh":"20%","stagArmor":"12.5%"},"10mm|JHP":{"dmg60":"100","dmg277":"60","stagFlesh":"30%","stagArmor":"12.5%"},"4.6x30|AP":{"dmg60":"70","dmg277":"35","stagFlesh":"30%","stagArmor":"80%"},"4.6x30|JHP":{"dmg60":"80","dmg277":"45","stagFlesh":"50%","stagArmor":"80%"},"5.7x28|AP":{"dmg60":"70","dmg277":"35","stagFlesh":"20%","stagArmor":"80%"},"5.7x28|JHP":{"dmg60":"80","dmg277":"45","stagFlesh":"50%","stagArmor":"80%"},".50AE|AP":{"dmg60":"100","dmg277":"55","stagFlesh":"100%","stagArmor":"100%"},".50AE|JHP":{"dmg60":"110","dmg277":"65","stagFlesh":"100%","stagArmor":"12.5%"}},"playerHits":{"7.62x51 AP":{"torsoBare":70,"kevlar":[70,70],"steel":[21.6,13.6],"ceramicPlate":[4,6],"ceramicBroken":[70,70]},"7.62x51 JHP":{"torsoBare":70,"kevlar":[70,70],"steel":[24.3,15.3],"ceramicPlate":[4,6],"ceramicBroken":[70,70]},"7.62x39 AP":{"torsoBare":70,"kevlar":[67.5,60.75],"steel":[18.225,11.475],"ceramicPlate":[4,6],"ceramicBroken":[70,70]},".300blk AP":{"torsoBare":70,"kevlar":[67.5,60.75],"steel":[18.225,11.475],"ceramicPlate":[4,6],"ceramicBroken":[70,70]},"5.56x45 AP":{"torsoBare":70,"kevlar":[61.25,55.125],"steel":[16.5375,10.4125],"ceramicPlate":[4,6],"ceramicBroken":[70,67.375]},"5.56x45 JHP":{"torsoBare":70,"kevlar":[66.25,59.625],"steel":[17.8875,11.2625],"ceramicPlate":[4,6],"ceramicBroken":[70,70]},"5.45x39 AP":{"torsoBare":70,"kevlar":[52.5,47.25],"steel":[14.175,8.925],"ceramicPlate":[4,6],"ceramicBroken":[63,57.75]},".357 AP":{"torsoBare":70,"kevlar":[70,70],"steel":[21.6,13.6],"ceramicPlate":[4,6],"ceramicBroken":[70,70]},"5.7x28 AP":{"torsoBare":70,"kevlar":[35,31.5],"steel":[9.45,5.95],"ceramicPlate":[4,6],"ceramicBroken":[42,38.5]},"10mm AP":{"torsoBare":70,"kevlar":[45,40.5],"steel":[12.15,7.65],"ceramicPlate":[6,9],"ceramicBroken":[54,49.5]},".45acp AP":{"torsoBare":70,"kevlar":[45,40.5],"steel":[12.15,7.65],"ceramicPlate":[7,10],"ceramicBroken":[54,49.5]},"45acpJHP_S":{"torsoBare":70,"kevlar":[50,45],"steel":[13.5,8.5],"ceramicPlate":[14,20],"ceramicBroken":[60,55]},"9x19 AP":{"torsoBare":70,"kevlar":[35,31.5],"steel":[9.45,5.95],"ceramicPlate":[6,9],"ceramicBroken":[42,38.5]},"9x19 JHP":{"torsoBare":70,"kevlar":[40,36],"steel":[10.8,6.8],"ceramicPlate":[8,20],"ceramicBroken":[48,44]},"9x17 AP":{"torsoBare":70,"kevlar":[35,31.5],"steel":[9.45,5.95],"ceramicPlate":[6,9],"ceramicBroken":[42,38.5]},"9x18 AP":{"torsoBare":50,"kevlar":[25,22.5],"steel":[6.75,4.25],"ceramicPlate":[6,9],"ceramicBroken":[30,27.5]},"Buckshot":{"torsoBare":30,"kevlar":[15,13.5],"steel":[4.05,2.55],"ceramicPlate":[null,null],"ceramicBroken":[18,16.5]}},"weapons":[{"name":"ARWC","cls":"rifle","caliber":"5.56x45","mag":30,"recoil":"Stable sight picture, med-high camera kick","notes":"The ARWC is a good alternative to the G36C/F90 for 5.56 rifles. The rifle itself is a good bit longer than the G36, but most of the time this doesn't matter. A good choice.","rating":"Yes","rpm":800,"drag":"Med-High"},{"name":"MK1 \n(was BCM)","cls":"rifle","caliber":"5.56x45","mag":30,"recoil":"Better than before. A little floaty. Good now.","notes":"Supporter only weapon.\nSlightly floaty recoil. DLC1 made this leagues more usable than before.","rating":"Yes","rpm":850,"drag":"Low"},{"name":"G36C","cls":"rifle","caliber":"5.56x45","mag":30,"recoil":"Very Controllable","notes":"The G36C is in my opinion the best rifle in the game for general purpose use. Very stable and also has the SRO-Dot optic. (best sight)","rating":"MMMM Approved","rpm":750,"drag":"Med"},{"name":"GA416","cls":"rifle","caliber":"5.56x45","mag":30,"recoil":"Better than before. Still some bounce","notes":"DLC1 has improved this weapon a lot.","rating":"Yes","rpm":850,"drag":"Low"},{"name":"MK18","cls":"rifle","caliber":"5.56x45","mag":30,"recoil":"Better than before. Still some bounce","notes":"DLC1 has improved this weapon a lot.","rating":"Yes","rpm":800,"drag":"Med"},{"name":"MK16","cls":"rifle","caliber":"5.56x45","mag":30,"recoil":"Better than before. Still some bounce","notes":"DLC1 has improved this weapon a lot.","rating":"Yes","rpm":650,"drag":"Med"},{"name":"SR-16","cls":"rifle","caliber":"5.56x45","mag":30,"recoil":"Still a little floaty. \nBut much better","notes":"DLC1 improved \"feel\" on this drastically.","rating":"Yes","rpm":780,"drag":"Med"},{"name":"F90","cls":"rifle","caliber":"5.56x45","mag":30,"recoil":"Very Controllable","notes":"Sight bounces a little bit to the right, but overall the weapon has extremely low vertical recoil.","rating":"MMMM Approved","rpm":740,"drag":"Med"},{"name":"MCX","cls":"rifle","caliber":"5.56x45\n(fixed)","mag":30,"recoil":"Very Controllable, bouncy on 1st shot","notes":"This weapon has very low vertical recoil, but the sight bounces a bit on the first shot, making quick semi-auto fire slightly unreliable.","rating":"MMMM Approved","rpm":850,"drag":"Med"},{"name":"LVAR","cls":"rifle","caliber":".300 BLK","mag":30,"recoil":"Med-high vertical","notes":"The first integrally suppressed weapon we've got. Not as controllable as the ARN-180.","rating":"Yes","rpm":840,"drag":"Med"},{"name":"DM4PDW","cls":"rifle","caliber":".300 BLK","mag":30,"recoil":"Med-high vertical","notes":"Another compact little .300blk \nDecently controllable for the power you get with the cartridge.","rating":"Good for suppressed","rpm":870,"drag":"Low"},{"name":"ARN-180","cls":"rifle","caliber":".300 BLK","mag":30,"recoil":"Very controllable for a .300blk","notes":"A good choice, as with .300 BLK you get more damage than 5.56 but not nearly as much recoil as the SLR47 and SA-58.","rating":"Yes","rpm":800,"drag":"Med"},{"name":"SLR47","cls":"rifle","caliber":"7.62x39","mag":30,"recoil":"Some bounce and kick, not bad.","notes":"The SLR47 has high recoil and penetration. A fine option.","rating":"Yes","rpm":650,"drag":"Med"},{"name":"RTWC","cls":"rifle","caliber":"6.5x48","mag":20,"recoil":"Lots of weapon tilt, not much vertical.","notes":"20 inches of \"I keep hitting the doorway\"\nFun tapper and decent, but not quite as strong as 7.62x51 where it matters.","rating":"Yes","rpm":null,"drag":"Med"},{"name":"SA-58","cls":"rifle","caliber":"7.62x51","mag":20,"recoil":"HIGH kick\nMed screen tilt","notes":"High recoil, this is a gimmick weapon for getting 1 shot incaps to the torso. 100% viable, but high recoil *can* be tedious to control.","rating":"Still good, no longer king","rpm":650,"drag":"Med"},{"name":"G3A3","cls":"rifle","caliber":"7.62x51","mag":20,"recoil":"Med kick\nHigh screen tilt","notes":"Very controllable for the larger caliber it provides, but has a LOT of screen movement when shooting (tilt/wobble, not recoil)","rating":"KING 1","rpm":600,"drag":"Low"},{"name":"GA51","cls":"rifle","caliber":"7.62x51","mag":20,"recoil":"Med kick\nHIGH screen tilt","notes":"Same recoil profile as the standard G3 but has a huge muzzle flash in exchange for the shorter barrel","rating":"KING 2","rpm":600,"drag":"Low"},{"name":"M14S-16","cls":"rifle","caliber":"7.62x51","mag":20,"recoil":"VERY HIGH kick\nMed screen tilt","notes":"Stole the \"highest recoil\" title from the SA-58, but that said, I think this IS more controllable shot for shot. Doesn't tilt as much or pull to the sides like the SA-58 does","rating":"Yes","rpm":750,"drag":"Low"},{"name":"MK17","cls":"rifle","caliber":"7.62x51","mag":20,"recoil":"High kick\nMed screen tilt","notes":"Imo it's REALLY floaty (sight \"bounces\" up and then falls back down, NOT stiff recoil)\nThe iconic boot... finally...","rating":"It's fine\n(makes me dizzy)","rpm":600,"drag":"High"},{"name":"VPL-25","cls":"rifle","caliber":"CS Balls","mag":25,"recoil":"Very very low","notes":"Nonlethal pepperball gun. Shooting 3 rounds in a small area creates a CS cloud.\nFires medium speed balls, effective at range where beanbags would fall to the floor.","rating":"Good for S ranks","rpm":null,"drag":"Med"},{"name":"MP5SD6","cls":"smg","caliber":"9mm","mag":30,"recoil":"Low recoil, wobbles to the sides","notes":"Based","rating":"Based","rpm":800,"drag":"Low"},{"name":"MP5A3","cls":"smg","caliber":"9mm","mag":30,"recoil":"Low recoil, wobbles to the sides","notes":"Not much to say, it's an MP5 and it functions as such. Sadly no MP5SD for us, hopefully they'll add that at some point so we can operate properly.","rating":"Yes, for up to L2","rpm":800,"drag":"Low"},{"name":"MP5A2","cls":"smg","caliber":"9mm","mag":30,"recoil":"Low recoil, wobbles to the sides","notes":"If you're going to use this, equip it with no optic. Using a sight adds recoil for this gun, making it worse than the MP5A3. Has a cool integrated light.","rating":"Only for the cool light","rpm":800,"drag":"Low"},{"name":"MP9","cls":"smg","caliber":"9mm","mag":30,"recoil":"Pulls up and very slight to the right","notes":"Lighting fast firerate, kills people very well. But is not very practical otherwise. Extremely short even with a suppressor.","rating":"Yes, for up to L2","rpm":900,"drag":"Low-Med"},{"name":"MPX","cls":"smg","caliber":"9mm","mag":30,"recoil":"Pulls up and very slight to the right","notes":"DLC1 has FIXED the MPX, this weapon is a cold blooded killer again!","rating":"Yes, for up to L2","rpm":850,"drag":"Low"},{"name":"SPC","cls":"smg","caliber":"9mm","mag":30,"recoil":"Drifts to the sides, but low recoil","notes":"Lighting fast firerate, kills people very well. But is not very practical otherwise.","rating":"Yes, for up to L2","rpm":1080,"drag":"Low"},{"name":"UMP-9","cls":"smg","caliber":"9mm","mag":30,"recoil":"Low recoil, wobbles slightly to the side","notes":"Good 9mm option, slightly more vertical recoil than the MP5s, but less horizontal.","rating":"Yes, for up to L2","rpm":650,"drag":"Low"},{"name":"Raider X","cls":"smg","caliber":"9mm","mag":21,"recoil":"Very low recoil, can hop to the side","notes":"Funky little dude, semi auto only. Fun little tapper.","rating":"Yes, for up to L2","rpm":null,"drag":"Low"},{"name":"UMP-45","cls":"smg","caliber":".45 ACP","mag":25,"recoil":"Low kick but can hop to the sides","notes":".45 UMP is still good, but can be pretty bouncy","rating":"It's fine","rpm":600,"drag":"Low"},{"name":"MP5/10mm","cls":"smg","caliber":"10mm","mag":30,"recoil":"Bouncy, will hop left and right, unreliable","notes":"10mm should perform better than .45 ACP but instead is just .45 with more recoil. This gun bounces funny, and when you take arm damage, it will bounce a LOT.","rating":"It's fine","rpm":800,"drag":"Low"},{"name":"P90","cls":"smg","caliber":"5.7x28","mag":50,"recoil":"Med vertical. Pulls to both sides","notes":"AP and JHP rounds will penetrate L2. AP will down L3A targets in 3 torso shots. I do not like this weapon because of horizontal pull.","rating":"Meta smg on L3A","rpm":900,"drag":"Med"},{"name":"MP7","cls":"smg","caliber":"4.6x30","mag":40,"recoil":"Pulls straight up, controllable","notes":"AP and JHP rounds will penetrate suspect L2. AP will down L3A targets in 3 torso shots. Controllable and the best SMG for L3A","rating":"Meta smg on L3A","rpm":950,"drag":"Low"},{"name":"TPL","cls":"smg","caliber":"CS Balls","mag":12,"recoil":"Very very low","notes":"Nonlethal pepperball gun. Shooting 3 rounds in a small area creates a CS cloud.\nFires medium speed balls, effective at range where beanbags would fall to the floor.","rating":"Sucks ass,\nuse the VPL","rpm":null,"drag":"Med"},{"name":"M32A1 Launcher","cls":"launcher","caliber":"40mm","mag":6,"recoil":"None","notes":"Semi-automatic grenade launching cheese cannon.\nGets 6 ammo by default. Extra shots are 1 point each.","rating":"imo it's lame, but effective","rpm":70,"drag":"Low"},{"name":"M11 Compact","cls":"pistol","caliber":"9mm","mag":15,"recoil":"Some horizontal, recenters quick","notes":"Mild horizontal recoil, but not as much vertical as the P92X. \nIMO best ironsights for 9mm pistol","rating":"Yes, for up to L2","rpm":null,"drag":"Low"},{"name":"P92X\n(Beretta M9)","cls":"pistol","caliber":"9mm","mag":15,"recoil":"Comp - Med\nSuppressed - Med+","notes":"More vertical than the glock, but has better iron sights.","rating":"Yes, for up to L2","rpm":null,"drag":"Low"},{"name":"G19\n(Glock 19)","cls":"pistol","caliber":"9mm","mag":15,"recoil":"Comp - Low\nSuppressed - Med","notes":"It's a glock, what do you want me to say? It's good.","rating":"Yes, for up to L2","rpm":null,"drag":"Low"},{"name":"PC19\n(Glock 19)","cls":"pistol","caliber":"9mm","mag":15,"recoil":"Comp - Low\nSuppressed - Med","notes":"Glock but for rich people. (reskin of G19)","rating":"Yes, for up to L2","rpm":null,"drag":"Low"},{"name":"509","cls":"pistol","caliber":"9mm","mag":17,"recoil":"No recoil, gun lifts and then recenters each shot","notes":"Another 9mm pistol, literally no recoil (voop forgor), has some funky irons.","rating":"Yes, for up to L2","rpm":null,"drag":"Low"},{"name":"S2011-P","cls":"pistol","caliber":"9mm","mag":21,"recoil":"Comp - Low\nSuppressed - Med","notes":"Popularized by a long-winded action series.\nGucci pistol, very low recoil and great capacity.","rating":"Yes, for up to L2","rpm":null,"drag":"Low"},{"name":"G18C","cls":"pistol","caliber":"9mm","mag":24,"recoil":"Very snappy, slight horizontal movement.","notes":"For getting back at the punks with machine pistols.\nImo this thing slaps on semi-automatic.","rating":"Yes, for up to L2","rpm":1200,"drag":"Low"},{"name":"M45A1","cls":"pistol","caliber":".45 ACP","mag":7,"recoil":"Lifts weirdly during consecutive shots. Awkward and obstructive.","notes":"Rises up weirdly when firing. Low capacity and awkward shooting makes this the worst pistol. Sorry M1911 fans.","rating":"It's fine","rpm":null,"drag":"Low"},{"name":"TLE 1911","cls":"pistol","caliber":".45 ACP","mag":7,"recoil":"","notes":"Now we have two 1911s. One for each world war! (kill me)","rating":"It's fine","rpm":null,"drag":"Low"},{"name":"MKV","cls":"pistol","caliber":".50 AE","mag":7,"recoil":"High recoil.\nHigh reward.","notes":"Handcannon goes WHAM.","rating":"VERY good and fun","rpm":null,"drag":"Med"},{"name":"USP","cls":"pistol","caliber":".45 ACP","mag":12,"recoil":"Low-Med Kick","notes":"I recommend you use this pistol for all general purpose use against L2/No Armor. Doesn't have the lowest recoil, but .45 AP will down suspects in 2 shots to the torso.","rating":"Yes, for up to L2","rpm":null,"drag":"Low-Med"},{"name":".357 Magnum","cls":"pistol","caliber":".357 Magnum","mag":6,"recoil":"Kicks up high","notes":"This is a gimmick weapon with very low capacity, low ROF, and high kick while giving the bonus of high damage. -CAN- 1 shot incap. (See Pistol/SMG Calibers page)","rating":"Yes, for up to L2","rpm":null,"drag":"Med"},{"name":"57 USG\n(Five-Seven)","cls":"pistol","caliber":"5.7x28","mag":20,"recoil":"No recoil, gun lifts & angles down when firing","notes":"AP and JHP will pen L2. The lack of recoil takes a bit of practice to use well if you're trying to rapid fire it. AP rounds can pierce L3A.","rating":"Meta against L3A","rpm":null,"drag":"Low"},{"name":"TRPL","cls":"pistol","caliber":"CS Balls","mag":6,"recoil":"Very Very Low","notes":"Semi-Automatic pepperball sidearm with a comically small magazine. \nNonlethal that can be used with a riot shield, sucks ass tho. Yippee","rating":"Use with riot shield only","rpm":null,"drag":"Low"},{"name":"870 CQB","cls":"shotgun","caliber":"12g","mag":8,"recoil":"Pump Action, Irrelevant","notes":"Slow firing pump action that has an integrated flashlight option.","rating":"Only for the aesthetic","rpm":null,"drag":"Low-Med"},{"name":"Supernova","cls":"shotgun","caliber":"12g","mag":9,"recoil":"Pump Action, Irrelevant","notes":"Slow firing pump action that might serve well during eco rounds.","rating":"Only for the aesthetic","rpm":null,"drag":"Low-Med"},{"name":"B1301","cls":"shotgun","caliber":"12g","mag":9,"recoil":"30% less than the M4 Super 90","notes":"Best choice for shotgun, but completely interchangeable with the M1014","rating":"Yes","rpm":null,"drag":"Low-Med"},{"name":"B1301\n\"Entryman\"","cls":"shotgun","caliber":"12g","mag":9,"recoil":"30% less than the M4 Super 90","notes":"Supporter-only reskin of the B1301, functions the same","rating":"Yes","rpm":null,"drag":"Low-Med"},{"name":"M1014\n(was M4 Super 90)","cls":"shotgun","caliber":"12g","mag":8,"recoil":"Kicks a bit, not bad.","notes":"I'm biased towards the aesthetic and cool reload of this weapon. Functions the same as the B1301 with slightly more recoil. Both are good choices.","rating":"Yes","rpm":null,"drag":"Low-Med"},{"name":"590M","cls":"shotgun","caliber":"12g","mag":10,"recoil":"Pump Action, Irrelevant","notes":"Magazine fed pump shotgun. Benefits from quick reloads compared to other shotguns, but cannot be topped off with shell reloading.","rating":"Yes","rpm":null,"drag":"Low-Med"},{"name":"Beanbag Shotgun","cls":"shotgun","caliber":"12g Beanbag","mag":7,"recoil":"Pump Action, Irrelevant","notes":"Beanbag pump shotgun with slow projectiles, these can drop to the floor at range.\nHeadshots are lethal when used by a player, SWAT AI cannot headshot kill.","rating":"Go-to for S ranks","rpm":null,"drag":"Low-Med"}],"missions":[{"name":"Thank You, Come Again","location":"4U Gas Station","suspectsMin":4,"suspectsMax":5,"difficulty":"1\ntrivial","nlDifficulty":"1\ntrivial","armorText":"None","spreadText":"-","extras":"-","modifiers":"Enemies on Gas have 180 health","weapons":"T1/T2 Pistols, Shotguns, T1 SMGs","source":"Base Game","traps":"","morale":{"morale":".4 / .9","stress":"0","threshold":"2.2","note":"<- stress must rise OVER the listed limit to trigger"}},{"name":"23 Megabytes A Second","location":"San Uriel Condominiums","suspectsMin":9,"suspectsMax":11,"difficulty":"2 \nvery easy","nlDifficulty":"3\neasy","armorText":"None","spreadText":"-","extras":"-","modifiers":"-","weapons":"T1/T2 Pistols, Shotguns, T1 SMGs, T2 Rifles","source":"Base Game","traps":"","morale":{"morale":".6 / .9","stress":"0","threshold":"2.5","note":"<- for example, 2.51 would activate on 23MB/s"}},{"name":"Twisted Nerve","location":"213 Park Homes","suspectsMin":13,"suspectsMax":15,"difficulty":"2 \nvery easy","nlDifficulty":"3\neasy","armorText":"None","spreadText":"-","extras":"-","modifiers":"Hard to identify suspects/civilians","weapons":"T1/T2 Pistols, Shotguns, T1 SMGs, T1 Rifles","source":"Base Game","traps":"","morale":{"morale":".65 / .9","stress":"0","threshold":"1.75","note":""}},{"name":"The Spider","location":"Brixley Talent Time","suspectsMin":8,"suspectsMax":9,"difficulty":"3\neasy","nlDifficulty":"4\nokay","armorText":"None, L2","spreadText":"Majority L2","extras":"-","modifiers":"-","weapons":"T1 Pistols, T1 SMGs","source":"Base Game","traps":"","morale":{"morale":".65 / .9","stress":"0","threshold":"2","note":""}},{"name":"A Lethal Obsession","location":"Sullivan's Slope","suspectsMin":3,"suspectsMax":3,"difficulty":"2 \nvery easy","nlDifficulty":"2 \nvery easy","armorText":"None, L3A","spreadText":"Minimum 1 armored, can be all 3 armored","extras":"Gas Masks  (READ NOTE)","modifiers":"Suspects have 250 health Flash/Explosive Tripwires","weapons":"T2 Pistols, T1 SMGs, \nT2 Rifles","source":"Base Game","traps":"#2, #3","morale":{"morale":".75 / .9","stress":"0.85","threshold":"1.5","note":""}},{"name":"Ides Of March","location":"Brisa Cove","suspectsMin":8,"suspectsMax":10,"difficulty":"5\nmedium","nlDifficulty":"6\nmed-tough","armorText":"L2","spreadText":"All use L2 vests","extras":"-","modifiers":"Suspects have 200 health  Explosive Tripwires","weapons":"T1 Pistols, T1 SMGs, \nT1 Rifles","source":"Base Game","traps":"#3","morale":{"morale":".8 / .9","stress":"0","threshold":"2.1","note":""}},{"name":"Sinuous Trail","location":"Mindjot Datacenter","suspectsMin":10,"suspectsMax":12,"difficulty":"5\nmedium","nlDifficulty":"7\ntough","armorText":"None, L3A","spreadText":"Even split between none and L3A vests","extras":"Helmets  (still only cosmetic)","modifiers":"-","weapons":"T1 SMGs, T1/T2 Rifles","source":"Base Game","traps":"","morale":{"morale":".65 / .9","stress":"0","threshold":"2.5","note":""}},{"name":"Ends Of The Earth","location":"Kawayu Beach","suspectsMin":4,"suspectsMax":6,"difficulty":"2 \nvery easy","nlDifficulty":"3\neasy","armorText":"None","spreadText":"-","extras":"-","modifiers":"-","weapons":"T1 Pistols, T1 SMGs,\nShotguns","source":"Base Game","traps":"","morale":{"morale":".65 / .9","stress":"0","threshold":"2","note":""}},{"name":"Greased Palms","location":"Los Suenos Postal Service","suspectsMin":16,"suspectsMax":18,"difficulty":"5\nmedium","nlDifficulty":"8\nhard","armorText":"None","spreadText":"-","extras":"-","modifiers":"-","weapons":"T1 Pistols, T1 SMGs,\nT1/T2 Rifles","source":"Base Game","traps":"","morale":{"morale":".65 / .9","stress":"0","threshold":"1.5","note":""}},{"name":"Valley Of The Dolls","location":"Voll Health House","suspectsMin":14,"suspectsMax":16,"difficulty":"6\nmed-tough","nlDifficulty":"8\nhard","armorText":"None, L2","spreadText":"Even split between no armor and L2 vests","extras":"-","modifiers":"-","weapons":"T1/T2 SMGs\nT1/T2 Pistols","source":"Base Game","traps":"","morale":{"morale":".5 / .9","stress":"0","threshold":"2.5","note":""}},{"name":"Elephant","location":"Watt Community College","suspectsMin":4,"suspectsMax":4,"difficulty":"4\nokay","nlDifficulty":"5\nmedium","armorText":"Armor 4","spreadText":"ALL armored","extras":"2x Bombs (10 min)","modifiers":"Active Shooter Timer (150) Suspects have 200 health","weapons":"T1/T2 Rifles","source":"Base Game","traps":"","morale":{"morale":".65 / .9","stress":"1.5","threshold":"0","note":"Suspects over stress threshold. (roaming state) Full activation on first stress source."}},{"name":"Rust Belt","location":"Costa Vino Border Reserve","suspectsMin":13,"suspectsMax":15,"difficulty":"6\nmed-tough","nlDifficulty":"7\ntough","armorText":"None","spreadText":"-","extras":"-","modifiers":"-","weapons":"T1 Pistols, Shotguns, \nT1 SMGs, T1/T2 Rifles","source":"Base Game","traps":"","morale":{"morale":".6 / .9","stress":"0","threshold":"2.5","note":""}},{"name":"Sins Of The Father","location":"Clemente Hotel","suspectsMin":10,"suspectsMax":13,"difficulty":"6\nmed-tough","nlDifficulty":"6\nmed-tough","armorText":"L3A, Armor 4","spreadText":"Mostly L3A, some Armor 4","extras":"-","modifiers":"Flashbang Tripwires, suspects have 200 health","weapons":"T1 Pistols, T1/T2 SMGs,\nT1/T2 Rifles","source":"Base Game","traps":"#2","morale":{"morale":".85 / .9","stress":"0.2","threshold":"1.5","note":""}},{"name":"Neon Tomb","location":"Neon Nightclub","suspectsMin":14,"suspectsMax":15,"difficulty":"5\nmedium","nlDifficulty":"7\ntough","armorText":"None, L3A, Armor 4","spreadText":"Majority use L3A,\nQadamah has armor 4","extras":"Bomb Vests","modifiers":"Civilians in deadman switch bomb vests","weapons":"T1/T2 Rifles","source":"Base Game","traps":"","morale":{"morale":".8 / .9","stress":"1.5","threshold":"1.5","note":"Suspects over stress threshold. (roaming state) Full activation on first stress source."}},{"name":"Buy Cheap, Buy Twice","location":"Caesar's Car Dealership","suspectsMin":15,"suspectsMax":17,"difficulty":"5\nmedium","nlDifficulty":"7\ntough","armorText":"None, L2","spreadText":"Most have no armor, some with L2","extras":"-","modifiers":"Civilians wearing gang outfits and/or armor vests","weapons":"T1 SMGs, Shotguns,\nT1/T2 Rifles","source":"Base Game","traps":"","morale":{"morale":".6 / .9","stress":"0","threshold":"2","note":""}},{"name":"Carriers Of The Vine","location":"Cherryessa Farm","suspectsMin":12,"suspectsMax":14,"difficulty":"8\nhard","nlDifficulty":"10\nsuffer","armorText":"None, L2, L3A","spreadText":"Around 30% no armor, 10% L2, and 60% L3A","extras":"-","modifiers":"Civilians and cult members in identical clothing","weapons":"T1/T2 Rifles, Shotguns, T1/T2 Pistols, T1 SMGs","source":"Base Game","traps":"","morale":{"morale":".65 / .9","stress":"0","threshold":"1.5","note":""}},{"name":"Relapse","location":"Coastal Grove Medical Center","suspectsMin":16,"suspectsMax":19,"difficulty":"8\nhard","nlDifficulty":"9\npain","armorText":"None, L3A","spreadText":"Majority unarmored, some L3A","extras":"Disguised Suspects 2x Bombs (30 min)","modifiers":"Suspects have 200 health","weapons":"T1 Pistols, T1 SMGs,\nT1/T2 Rifles","source":"Base Game","traps":"","morale":{"morale":".8 / .9","stress":"1.5","threshold":"1.5","note":"Suspects over stress threshold. (roaming state) Full activation on first stress source."}},{"name":"Hide And Seek","location":"Port Hokan","suspectsMin":21,"suspectsMax":24,"difficulty":"7\ntough","nlDifficulty":"10\nsuffer","armorText":"None","spreadText":"-","extras":"Disguised Suspects","modifiers":"-","weapons":"T1 Pistols, T1 SMGs,\nShotguns, T1/T2 Rifles","source":"Base Game","traps":"","morale":{"morale":".65 / .9","stress":"0","threshold":"1.5","note":""}},{"name":"Dorms","location":"Greenside Dormitories","suspectsMin":11,"suspectsMax":13,"difficulty":"3\neasy","nlDifficulty":"3\neasy","armorText":"None (read note)","spreadText":"-","extras":"-","modifiers":"-","weapons":"T1 Rifles,T1 Pistols\nShotguns","source":"DLC 1","traps":"","morale":{"morale":".65 / .9","stress":"0","threshold":"3.2","note":"3 suspects with chest rigs and M4A1 (Wolf, Victor and Humberto) will be alerted after 0.2 stress"}},{"name":"Narcos","location":"25 Hope Street, 213 Park","suspectsMin":8,"suspectsMax":10,"difficulty":"7\ntough","nlDifficulty":"9\npain","armorText":"L3A (read note)","spreadText":"25% no armor, 75% L3A","extras":"-","modifiers":"Suspects have 190 health","weapons":"T1 SMGs, T1/T2 Rifles\nT1/T2 Pistols","source":"DLC 1","traps":"","morale":{"morale":".85 / .9","stress":"0","threshold":"1.5","note":""}},{"name":"Lawmaker","location":"155 Playa Vista Lane, Colina beach","suspectsMin":9,"suspectsMax":10,"difficulty":"6\nmed-tough","nlDifficulty":"8\nhard","armorText":"None, Armor 4 \n(read note)","spreadText":"1 suspect with Armor 4","extras":"-","modifiers":"-","weapons":"T1/T2 SMGs, T1/T2 Rifles\nT2 Pistols","source":"DLC 1","traps":"","morale":{"morale":".65 / .9","stress":"0","threshold":"2.1","note":"2 suspects (Tobias Gibson and Mark Cross) will be alerted after 1.0 stress"}},{"name":"Mirage At Sea","location":"The Seraglio","suspectsMin":11,"suspectsMax":12,"difficulty":"5\nmedium","nlDifficulty":"10\nsuffer","armorText":"None, L2, L3A","spreadText":"10% no armor,\n50% L2, 40% L3A","extras":"Suspects with P229 can spawn with JHP ammo.","modifiers":"Active Shooter Timer (180)","weapons":"T1 Pistols, T1/T2 SMGs\nT2 Rifles","source":"DLC 2","traps":"","morale":{"morale":".65 / .9","stress":"0","threshold":"2.1","note":"Don't go slow. Similar to Elephant, will execute civilians after a time limit."}},{"name":"Leviathan","location":"Heavywell A-101 Rig","suspectsMin":14,"suspectsMax":18,"difficulty":"7\ntough","nlDifficulty":"9\npain","armorText":"None, L2, Armor 4","spreadText":"20% no armor, 20% L2\n60% Armor 4","extras":"Suppressors and flashlights","modifiers":"-","weapons":"T1 Pistols, T2 SMGs\nShotguns, T1/T2 Rifles","source":"DLC 2","traps":"","morale":{"morale":".65 / .9","stress":"0","threshold":"2.5","note":""}},{"name":"3 Letter Triad","location":"The Elysian","suspectsMin":20,"suspectsMax":24,"difficulty":"7\ntough","nlDifficulty":"9\npain","armorText":"None, L1, L2, L3A","spreadText":"25% no armor, 40% L1,\n15% L2, 20% L3A","extras":"-","modifiers":"-","weapons":"T1 Pistols, T1 SMGs\nShotguns, T1 Rifles","source":"DLC 2","traps":"","morale":{"morale":".65 / .9","stress":"0","threshold":"2","note":""}},{"name":"Hunger Strike","location":"Chico's Mexican Restaurant","suspectsMin":6,"suspectsMax":7,"difficulty":"4\nokay","nlDifficulty":"5\nmedium","armorText":"None, L1","spreadText":"Most unarmored.\nA couple with L1","extras":"-","modifiers":"Active Shooter Timer (60)","weapons":"T1 Pistols, T1 SMGs\nShotgun, T2 Rifles","source":"LSS (free)","traps":"","morale":{"morale":".65 / .9","stress":"0","threshold":"1.5","note":"Don't go slow. Similar to Elephant, will execute civilians after a time limit."}},{"name":"Stolen Valor","location":"Edgeware Apartments","suspectsMin":11,"suspectsMax":13,"difficulty":"5\nmedium","nlDifficulty":"7\ntough","armorText":"None, L2, L3A","spreadText":"Majority no armor. \nFew L2. 1 with L3A","extras":"-","modifiers":"Explosive Tripwires","weapons":"T1 Pistols, T1 SMGs\nShotguns, T1/T2 Rifles","source":"LSS (free)","traps":"#3","morale":{"morale":".65 / .9","stress":"0","threshold":"2.2","note":""}},{"name":"No Good Deed","location":"Blackwood Pier","suspectsMin":6,"suspectsMax":9,"difficulty":"","nlDifficulty":"","armorText":"None, L2,\nToxic Backpack","spreadText":"-","extras":"All suspects immune to CS/Toxic gas effects","modifiers":"Toxic Gas Tripwires Active Shooter Timer (150)","weapons":"T1/T2 Pistols\nT1/T2 Rifles","source":"DLC 4","traps":"#4","morale":{"morale":".65 / .9","stress":"0","threshold":"1.5","note":"Don't go slow. Similar to Elephant, will execute civilians after a time limit."}},{"name":"All Gods Burn","location":"Unitytrust Banc","suspectsMin":12,"suspectsMax":16,"difficulty":"","nlDifficulty":"","armorText":"None, L3A","spreadText":"Majority unarmored.\nSome L3A","extras":"Bank robbers immune to CS gas effects","modifiers":"-","weapons":"T1/T2 Pistols, T1 SMGs\nShotguns, T1/T2 Rifles","source":"DLC 4","traps":"","morale":{"morale":".65 / .9","stress":"0","threshold":"1.5","note":""}},{"name":"A New America","location":"City Hall & Records Building","suspectsMin":19,"suspectsMax":23,"difficulty":"","nlDifficulty":"","armorText":"None, L2, L3A, Armor 4","spreadText":"Like 50% or more L4.\n~50% in L3A, L2, None","extras":"MLO immune to CS gas effects. MLO will counterbreach with flashes. BSG use JHP ammo.","modifiers":"Toxic Gas Tripwires.  IR Motion Detectors (use NVG)","weapons":"T1/T2 Pistols\nT1/T2 Rifles","source":"DLC 4","traps":"#4, #5","morale":{"morale":".8 / .9","stress":"0","threshold":"1.8","note":""}}],"gear":[{"name":"870 Bean","type":"Beanbag","mag":"7","morale":"0.25 Standard 0.1875 Hard","stunLen":"3 Standard 1.5 Hard","radius":"-"},{"name":"VPL-25","type":"Pepperball","mag":"25","morale":"0.1 Standard 0.075 Hard","stunLen":"8 Standard 4 Hard","radius":"-"},{"name":"TPL","type":"Pepperball","mag":"12","morale":"0.1 Standard 0.075 Hard","stunLen":"8 Standard 4 Hard","radius":"-"},{"name":"TPRL","type":"Pepperball","mag":"6","morale":"0.1 Standard 0.075 Hard","stunLen":"8 Standard 4 Hard","radius":"-"},{"name":"VPL/TPL/TRPL Gas Cloud","type":"This gas cloud appears after rapid-firing \n3 shots within 1m of eachother","mag":"","morale":"0.2/sec Standard 0.075/sec Hard","stunLen":"~5 sec after leaving gas","radius":"3m"},{"name":"Taser","type":"Electric eel launcher","mag":"2","morale":"0.675 Standard 0.35625 Hard","stunLen":"8 Standard 4 Hard","radius":"10m"},{"name":"Taser Bash","type":"Cattle prod","mag":"-","morale":"0.05 Standard 0.0375 Hard","stunLen":"8 Standard 4 Hard","radius":"-"},{"name":"Pepper Spray","type":"Pressurized Hot Sauce","mag":"20 sec","morale":"0.15/sec Standard 0.075/sec Hard","stunLen":"","radius":""},{"name":"M320/M32A1\n Flash","type":"40mm Grenade","mag":"1 - M320\n6 - M32A1","morale":"0.375 Standard 0.28125 Hard","stunLen":"8 Standard 4 Hard","radius":"10m"},{"name":"M320\nStinger","type":"40mm Grenade","mag":"1","morale":"0.35 Standard 0.2625 Hard","stunLen":"8 Standard 4 Hard","radius":"10m"},{"name":"M320/M32A1 Gas","type":"40mm Grenade","mag":"1 - M320\n6 - M32A1","morale":"0.2/sec Standard 0.075/sec Hard","stunLen":"~5 sec after leaving gas","radius":"7m"},{"name":"9-Bang","type":"Grenade","mag":"-","morale":"0.3 Standard 0.1875 Hard","stunLen":"10 Standard 5 Hard","radius":"5m"},{"name":"Flashbang","type":"Grenade","mag":"-","morale":"0.325 Standard 0.20625 Hard","stunLen":"8 Standard 4 Hard","radius":"10m"},{"name":"Stinger","type":"Grenade","mag":"-","morale":"0.4 Standard 0.2625 Hard","stunLen":"8 Standard 4 Hard","radius":"12m"},{"name":"CS Gas","type":"Grenade","mag":"-","morale":"0.2/sec Standard 0.075/sec Hard","stunLen":"~5 sec after leaving gas","radius":"7m"},{"name":"Breach Shotgun","type":"Breaching Tool","mag":"4","morale":"0.25 (used on door)","stunLen":"-","radius":"10m"},{"name":"Battering Ram","type":"Breaching Tool","mag":"-","morale":"0.2 (used on door)","stunLen":"-","radius":"12.5m"},{"name":"C2","type":"Breaching Tool","mag":"-","morale":"0.4 (used on door)","stunLen":"-","radius":"10m"}]};
+
+/* ---------- hand-built per-mission overlay (turns the sheet's free text into numbers) ---------- */
+// mix = fraction of suspects per armor tier. block = which damage block of the Rifle/SMG/Shotgun tabs applies.
+const OVR = {
+ "Thank You, Come Again":{mix:{none:1},block:"thank you"},
+ "23 Megabytes A Second":{mix:{none:1}},
+ "Twisted Nerve":{mix:{none:1}},
+ "The Spider":{mix:{none:.15,L2:.85},mixNote:"Brixley unarmored, the rest L2"},
+ "A Lethal Obsession":{mix:{none:.33,L3A:.67},block:"a lethal obsession",mixNote:"Gerard always L3A; the other two none or L3A (about 50/50)"},
+ "Ides Of March":{mix:{L2:1},block:"ides of march"},
+ "Sinuous Trail":{mix:{none:.5,L3A:.5}},
+ "Ends Of The Earth":{mix:{none:1}},
+ "Greased Palms":{mix:{none:1}},
+ "Valley Of The Dolls":{mix:{none:.5,L2:.5}},
+ "Elephant":{mix:{L4:1},block:"ides of march"},
+ "Rust Belt":{mix:{none:1}},
+ "Sins Of The Father":{mix:{L3A:.7,L4:.3},block:"ides of march",mixNote:"'Mostly L3A, some Armor 4' - 70/30 assumed"},
+ "Neon Tomb":{mix:{none:.25,L3A:.7,L4:.05},mixNote:"'Most L3A, several unarmored, Qadamah L4' - 25/70/5 assumed"},
+ "Buy Cheap, Buy Twice":{mix:{none:.75,L2:.25},mixNote:"'Majority none, some L2' - 75/25 assumed"},
+ "Carriers Of The Vine":{mix:{none:.3,L2:.1,L3A:.6}},
+ "Relapse":{mix:{none:.65,L3A:.35},block:"ides of march",mixNote:"'Majority unarmored, some L3A' - 65/35 assumed"},
+ "Hide And Seek":{mix:{none:1}},
+ "Dorms":{mix:{none:1},bug:"Sheet says armor is bugged - no suspect wears armor."},
+ "Narcos":{mix:{none:.25,L3A:.75},block:"narcos",bug:"Sheet says L4 is missing due to a typo; suspects are meant to be armored."},
+ "Lawmaker":{mix:{none:.9,L4:.1},mixNote:"1 suspect in Armor 4 out of 9-10"},
+ "Mirage At Sea":{mix:{none:.1,L2:.5,L3A:.4}},
+ "Leviathan":{mix:{none:.2,L2:.2,L4:.6}},
+ "3 Letter Triad":{mix:{none:.25,L1:.4,L2:.15,L3A:.2}},
+ "Hunger Strike":{mix:{none:.75,L1:.25},mixNote:"'Most unarmored, a couple L1' - 75/25 assumed"},
+ "Stolen Valor":{mix:{none:.67,L2:.25,L3A:.08},mixNote:"'Majority none, few L2, one L3A' - assumed"},
+ "No Good Deed":{mix:{none:.5,L2:.5},mixNote:"Sheet gives no spread (none / L2 / toxic backpack = L2-equivalent) - 50/50 assumed"},
+ "All Gods Burn":{mix:{none:.65,L3A:.35},mixNote:"'Majority unarmored, some L3A' - assumed"},
+ "A New America":{mix:{none:.17,L2:.17,L3A:.16,L4:.5},mixNote:"'50%+ L4, rest spread over L3A/L2/none' - assumed"}
+};
+const ARMOR_LV={none:0,L1:1,L2:2,L3A:3,L4:4};
+const ARMOR_KEYS=['none','L1','L2','L3A','L4'];
+
+/* ---------- weapon judgment tables ---------- */
+// 0-100 how controllable the weapon is, my reading of the sheet's recoil text.
+const CONTROL={"ARWC":70,"MK1  (was BCM)":70,"G36C":90,"GA416":65,"MK18":65,"MK16":65,"SR-16":65,"F90":90,"MCX":85,"LVAR":60,"DM4PDW":62,"ARN-180":85,"SLR47":60,"RTWC":55,"SA-58":40,"G3A3":65,"GA51":65,"M14S-16":30,"MK17":45,
+"MP5SD6":85,"MP5A3":85,"MP5A2":80,"MP9":70,"MPX":75,"SPC":75,"UMP-9":80,"Raider X":85,"UMP-45":70,"MP5/10mm":50,"P90":60,"MP7":85,
+"M11 Compact":80,"P92X (Beretta M9)":70,"G19 (Glock 19)":85,"PC19 (Glock 19)":85,"509":90,"S2011-P":90,"G18C":70,"M45A1":40,"TLE 1911":55,"MKV":30,"USP":65,".357 Magnum":25,"57 USG (Five-Seven)":85,
+"870 CQB":60,"Supernova":60,"B1301":80,"B1301 \"Entryman\"":80,"M1014 (was M4 Super 90)":72,"590M":65};
+const DRAG={"Low":100,"Low-Med":80,"Med":60,"Med-High":40,"High":20};
+const PRESETS={
+ balanced:{L:.45,C:.25,R:.20,M:.10,G:0},
+ lethal:{L:.70,C:.10,R:.12,M:.08,G:0},
+ control:{L:.30,C:.30,R:.15,M:.10,G:.15},
+ arrest:{L:.25,C:.40,R:.15,M:.10,G:.10}
+};
+const CLASS_LABEL={rifle:"Rifles / DMR",smg:"SMGs",shotgun:"Shotguns",pistol:"Pistols (as primary)"};
+const NONLETHAL_CAL=/CS Balls|Beanbag|40mm/i;
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const D_=()=>'<span class="tag d">DATA</span>', J_=()=>'<span class="tag j">JUDGMENT</span>';
+const fmt=(x,d=1)=>Number.isFinite(x)?(Math.round(x*Math.pow(10,d))/Math.pow(10,d)).toString():'-';
+
+function calKey(w){
+  const c=w.caliber.toLowerCase();
+  if(NONLETHAL_CAL.test(w.caliber))return null;
+  if(c.startsWith('5.56'))return '5.56x45'; if(c.startsWith('.300'))return '.300BLK';
+  if(c.startsWith('7.62x39'))return '7.62x39'; if(c.startsWith('6.5'))return '6.5x48';
+  if(c.startsWith('7.62x51'))return '7.62x51'; if(c.startsWith('9mm'))return '9mm';
+  if(c.startsWith('.45'))return '.45ACP'; if(c.startsWith('10mm'))return '10mm';
+  if(c.startsWith('5.7'))return '5.7x28'; if(c.startsWith('4.6'))return '4.6x30';
+  if(c.startsWith('.50'))return '.50AE'; if(c.startsWith('.357'))return '.357';
+  if(c.startsWith('12g'))return '12g';
+  return null;
+}
+function ammoKeys(cal){return cal==='12g'?['12g Slug','12g Buckshot']:[cal+'|AP',cal+'|JHP'];}
+
+function stiShots(block,key,armor,pf){
+  const col=armor==='none'?'torso':armor;
+  let b=D.dmg[block]&&D.dmg[block].ammo[key]; let v=b?b.sti[col]:null;
+  let fb=false;
+  if(v==null){v=D.dmg.generic.ammo[key].sti[col]; fb=true;}
+  if(v&&typeof v==='object')v=Math.ceil(v.pel/(8*pf));
+  return {v:v==null?9:v,fb};
+}
+function limbShots(block,key,pf){
+  let b=D.dmg[block]&&D.dmg[block].ammo[key]; let v=b?b.sti.limbs:null;
+  if(v==null)v=D.dmg.generic.ammo[key].sti.limbs;
+  if(v&&typeof v==='object')v=Math.ceil(v.pel/(8*pf));
+  return v==null?9:v;
+}
+function ammoEval(m,key,ls,pf){
+  const o=OVR[m.name]; const block=o.block||'generic';
+  let et=0,fb=false; const per={};
+  for(const a of ARMOR_KEYS){const f=o.mix[a]||0; if(!f)continue; const r=stiShots(block,key,a,pf); per[a]=r.v; et+=f*r.v; fb=fb||r.fb;}
+  const el=limbShots(block,key,pf);
+  let E=(1-ls)*et+ls*el;
+  return {E,et,el,per,fb};
+}
+function maxLevel(mix){let l=0;for(const a in mix)if(mix[a]>0)l=Math.max(l,ARMOR_LV[a]);return l;}
+function ratingScore(w,mix){
+  const t=(w.rating||'').toLowerCase(); const l3=(mix.L3A||0)+(mix.L4||0); const ml=maxLevel(mix);
+  if(!t)return {s:50,why:'no rating in sheet'};
+  if(t.includes('king')||t.includes('mmmm approved'))return {s:100,why:w.rating};
+  if(t.includes('meta'))return l3>=.25?{s:100,why:w.rating+' (map has heavy armor)'}:{s:55,why:w.rating+' (only matters vs L3A; little here)'};
+  if(t.includes('very good'))return {s:85,why:w.rating};
+  if(t.includes('up to l2'))return ml<=2?{s:65,why:w.rating+' (fits this map)'}:{s:15,why:w.rating+' (this map has L3A/L4)'};
+  if(t.includes('good for suppressed'))return {s:70,why:w.rating};
+  if(t.startsWith('based'))return {s:80,why:w.rating};
+  if(t.includes('still good'))return {s:60,why:w.rating};
+  if(t.startsWith('yes'))return {s:75,why:w.rating};
+  if(t.includes('fine'))return {s:50,why:w.rating};
+  if(t.includes('only for')||t.includes('sucks')||t.includes('lame'))return {s:15,why:w.rating};
+  return {s:50,why:w.rating};
+}
+function scoreWeapons(m,cfg){
+  const o=OVR[m.name]; const W=PRESETS[cfg.preset]; const res=[];
+  for(const w of D.weapons){
+    if(!cfg.classes[w.cls])continue; const cal=calKey(w); if(!cal||cal==='.50AE')continue; // .50AE: sheet uses per-body-part multipliers, not modelled
+    let best=null; const opts=[];
+    for(const key of ammoKeys(cal)){
+      if(!D.dmg.generic.ammo[key])continue;
+      const e=ammoEval(m,key,cfg.limb,cfg.pel); opts.push({key,...e});
+      if(!best||e.E<best.E-1e-9)best=opts[opts.length-1];
+    }
+    if(!best)continue;
+    const L=Math.max(0,Math.min(100,100*(1-(best.E-1)/7)));
+    const C=CONTROL[w.name]!=null?CONTROL[w.name]:50;
+    const R=ratingScore(w,o.mix); const M=Math.min(100,(w.mag||10)*3.33);
+    const G=DRAG[w.drag]!=null?DRAG[w.drag]:60;
+    const total=W.L*L+W.C*C+W.R*R.s+W.M*M+W.G*G;
+    res.push({w,best,opts,L,C,R,M,G,total});
+  }
+  res.sort((a,b)=>b.total-a.total);
+  return res;
+}
+const ammoLabel=k=>k.replace('|',' ').replace('12g Slug','12g Slug').replace('12g Buckshot','12g Buckshot');
+function penChips(key,mix){
+  const ref=D.ammoRef[key]; if(!ref)return '';
+  let h='';
+  for(const a of ARMOR_KEYS){ if(a==='none'||!(mix[a]>0))continue;
+    const ok=ref.pen>=ARMOR_LV[a];
+    h+=`<span class="pill ${ok?'ok':'no'}">${a} ${ok?'pierces':'does not pierce'}</span>`;}
+  return h;
+}
+function hitsToDie(cal,hp=160){
+  const p=D.playerHits[cal]; if(!p)return null;
+  return {
+    bare:Math.ceil(hp/p.torsoBare),
+    kevlar:Math.ceil(hp/p.kevlar[0]),
+    steel:Math.ceil(hp/p.steel[0]),
+    ceramic:p.ceramicPlate[0]+Math.ceil(hp/p.ceramicBroken[0]),
+    dmg:p
+  };
+}
+
+/* ---------- rendering ---------- */
+function missionCard(m){
+  const o=OVR[m.name]; let bar='';
+  for(const a of ARMOR_KEYS){const f=o.mix[a]||0; if(f)bar+=`<div class="a-${a}" style="width:${f*100}%">${a==='none'?'None':a} ${Math.round(f*100)}%</div>`;}
+  const blk=o.block||'generic'; const hp=D.dmg[blk].health;
+  let h=`<div class="card"><h2>${esc(m.name)} <span class="note">${esc(m.location)} - ${esc(m.source)}</span></h2><div class="row"><div>`;
+  h+=`<div class="kv"><div>Suspects</div><div>${m.suspectsMin===m.suspectsMax?m.suspectsMin+' only':m.suspectsMin+' - '+m.suspectsMax} ${D_()}</div>
+  <div>Difficulty</div><div>${esc(m.difficulty)} (non-lethal: ${esc(m.nlDifficulty)}) ${D_()}</div>
+  <div>Suspect health</div><div><b>${hp/2}</b> to incapacitate (${hp} total) ${D_()}</div>
+  <div>Suspect weapons</div><div>${esc(m.weapons)} ${D_()}</div>
+  <div>Armor per sheet</div><div>${esc(m.armorText)}${m.spreadText&&m.spreadText!=='-'?' - '+esc(m.spreadText):''} ${D_()}</div></div>`;
+  h+=`</div><div><div class="note">Armor mix used in the calculation ${J_()}</div><div class="bar">${bar}</div>`;
+  if(o.mixNote)h+=`<div class="note">${esc(o.mixNote)}</div>`;
+  if(o.bug)h+=`<div class="warnbox">${esc(o.bug)}</div>`;
+  if(m.modifiers&&m.modifiers!=='-')h+=`<div class="kv"><div>Modifiers</div><div>${esc(m.modifiers)} ${D_()}</div></div>`;
+  if(m.extras&&m.extras!=='-')h+=`<div class="kv"><div>Extra equipment</div><div>${esc(m.extras)} ${D_()}</div></div>`;
+  h+=`</div></div></div>`;
+  return h;
+}
+
+function primarySection(m,rank,cfg){
+  const o=OVR[m.name]; const top=rank[0]; const W=PRESETS[cfg.preset];
+  let h=`<div class="card"><h2>Primary weapon &amp; ammo</h2>`;
+  if(!top)return h+'<p>No weapon classes selected.</p></div>';
+  h+=`<div class="big">${esc(top.w.name)} <span class="note">(${esc(top.w.caliber)}, ${top.w.mag} rounds)</span> &mdash; ${esc(ammoLabel(top.best.key))}</div>`;
+  h+=`<div style="margin:6px 0">${penChips(top.best.key,o.mix)}</div>`;
+  h+=`<ul><li>Expected shots to incapacitate (your hit mix, this map's armor mix): <b>${fmt(top.best.E)}</b> ${D_()}${J_()}</li>
+  <li>Sheet's note: "${esc(top.w.notes)}" ${D_()}</li>
+  <li>Sheet's recommendation: <b>${esc(top.w.rating||'-')}</b> ${D_()} &middot; recoil: ${esc(top.w.recoil)} ${D_()}</li></ul>`;
+  const alt=top.opts.filter(x=>x.key!==top.best.key)[0];
+  if(alt)h+=`<div class="note">Alternative ammo for this gun: ${esc(ammoLabel(alt.key))} = ${fmt(alt.E)} shots expected.</div>`;
+  h+=`<h3>Top picks (${esc(cfg.presetLabel)})</h3><table><tr><th>#</th><th>Weapon</th><th>Best ammo</th><th class="n">Shots</th><th class="n">Lethal</th><th class="n">Control</th><th class="n">Sheet</th><th class="n">Mag</th><th>Score</th></tr>`;
+  rank.slice(0,8).forEach((r,i)=>{
+    h+=`<tr class="${i===0?'best':''}"><td>${i+1}</td><td><b>${esc(r.w.name)}</b><div class="note">${esc(r.w.caliber)} &middot; ${esc(r.R.why)}</div></td><td>${esc(ammoLabel(r.best.key))}</td>
+    <td class="n">${fmt(r.best.E)}</td><td class="n">${Math.round(r.L)}</td><td class="n">${r.C}</td><td class="n">${Math.round(r.R.s)}</td><td class="n">${r.w.mag}</td>
+    <td><div class="scorebar"><i style="width:${r.total}%"></i></div>${fmt(r.total,0)}</td></tr>`;});
+  h+=`</table><div class="note">Score = ${Math.round(W.L*100)}% lethality ${D_()} + ${Math.round(W.C*100)}% control ${J_()} + ${Math.round(W.R*100)}% sheet rating ${D_()}${J_()} + ${Math.round(W.M*100)}% magazine${W.G?' + '+Math.round(W.G*100)+'% low drag':''}. "Shots" and penetration come straight from the sheet's damage tables; the weights and control scores are mine.</div></div>`;
+  return h;
+}
+
+function sidearmSection(m,cfg){
+  const r=scoreWeapons(m,{...cfg,classes:{pistol:true}}); if(!r.length)return '';
+  const t=r[0], o=OVR[m.name];
+  return `<div class="card"><h2>Sidearm</h2><div class="big">${esc(t.w.name)} <span class="note">(${esc(t.w.caliber)}, ${t.w.mag} rounds)</span> &mdash; ${esc(ammoLabel(t.best.key))}</div>
+  <div style="margin:6px 0">${penChips(t.best.key,o.mix)}</div>
+  <div class="note">${fmt(t.best.E)} shots expected ${D_()}${J_()}. Sheet: "${esc(t.w.rating)}" - ${esc(t.w.notes)}</div>
+  <div class="note">Not scored: <b>MKV (.50 AE)</b> - the sheet calls it "VERY good and fun" (huge per-hit damage, 100% arterial bleed, AP pierces L3 per the ammo table) but lists non-standard per-body-part multipliers, so I did not model it ${D_()}.</div>
+  <div class="note">Runners-up: ${r.slice(1,4).map(x=>esc(x.w.name)+' ('+esc(ammoLabel(x.best.key))+')').join(', ')}</div></div>`;
+}
+
+function armorSection(m){
+  const o=OVR[m.name]; const wt=m.weapons.toLowerCase();
+  let threat=[['9x19 AP','SMG / pistol (9mm)'],['.45acp AP','.45 ACP']];
+  if(wt.includes('t2 rifles'))threat=[['7.62x51 AP','T2 rifle (worst case)'],['5.56x45 AP','T1 rifle']];
+  else if(wt.includes('t1 rifles')||wt.includes('rifles'))threat=[['5.56x45 AP','T1 rifle'],['9x19 AP','SMG / pistol (9mm)']];
+  else if(wt.includes('t2 smgs')||wt.includes('t2 pistols'))threat=[['5.7x28 AP','T2 SMG/pistol (5.7/4.6)'],['9x19 AP','9mm']];
+  let h=`<div class="card"><h2>Player armor</h2><div class="row"><div>`;
+  h+=`<h3>Body armor ${D_()}${J_()}</h3><div class="big">Heavy Vest - Steel plates (front, back, sides)</div>
+  <ul><li>Steel never breaks and cuts every hit to roughly 30% of its damage; Ceramic is 100% protection until a plate breaks (4 hits), then only 40%.</li>
+  <li>Hits needed to kill you (160 HP, torso hits on the plate, no bleeding) are in the table - Steel is higher or equal for every caliber the suspects use ${D_()}.</li>
+  <li>Arms, legs and head are not covered by plates. Heavy vest = 11 equipment slots (Light 13, Stab 15); any empty plate slot is padded with Kevlar ${D_()}.</li>
+  <li>Cost: Steel is -18% acceleration per plate side (-54% fully covered). You said weight doesn't matter, so ignored ${D_()}. If you want to move faster, Ceramic front/back is the usual compromise ${J_()}.</li></ul>`;
+  h+=`</div><div><h3>Hits to kill you, by armor ${D_()}</h3><table><tr><th>Suspect ammo</th><th class="n">None</th><th class="n">Kevlar</th><th class="n">Ceramic</th><th class="n">Steel</th></tr>`;
+  const seen=new Set();
+  for(const [k,label] of threat){ if(seen.has(k))continue; seen.add(k); const x=hitsToDie(k); if(!x)continue;
+    h+=`<tr><td>${esc(label)}<div class="note">${esc(k)}</div></td><td class="n">${x.bare}</td><td class="n">${x.kevlar}</td><td class="n">${x.ceramic}</td><td class="n"><b>${x.steel}</b></td></tr>`;}
+  h+=`</table><div class="note">Ceramic = 4 hits to break + hits at broken-plate damage. Damage per hit is capped at 70. Armorer trait (Commander mode) adds durability and +5% reduction. Suspect weapon tiers on this map: ${esc(m.weapons)}.`;
+  if(o.mix.L4>0||m.name==='A New America')h+=` Black Sentinel suspects on A New America use JHP rifle ammo ${D_()}.`;
+  h+=`</div></div></div>`;
+  const toxic=/#4|toxic/i.test(m.traps+' '+m.modifiers);
+  h+=`<h3>Helmet ${D_()}${J_()}</h3>`;
+  if(toxic)h+=`<div><b>Helmet Only + Gas Mask</b> - this map has toxic-gas tripwires and the Ballistic Mask blocks gas masks.</div>`;
+  else h+=`<div><b>Ballistic Mask</b> (2 durability, best protection; you cannot be headshot-killed until the helmet is broken). Swap to Helmet Only + Gas Mask if you plan to use CS/pepperball.</div>`;
+  h+=`</div>`;
+  return h;
+}
+
+function extrasSection(m,cfg){
+  const o=OVR[m.name]; const txt=[m.extras,m.modifiers,m.armorText,m.spreadText,m.traps].join(' | ');
+  const items=[];
+  const add=(t,kind)=>items.push(`<li>${t} ${kind==='d'?D_():J_()}</li>`);
+  const gasImmune=/immune to CS/i.test(txt);
+  const timer=txt.match(/Active Shooter Timer \((\d+)\)/i);
+  if(timer)add(`<b>Active shooter timer: ${timer[1]} s.</b> Civilians get executed - no slow stealth; favour speed, flashbangs/stingers and the fastest-killing gun.`,'d');
+  if(/Bombs/i.test(txt)){const b=txt.match(/Bombs\s*\((\d+) min\)/i);add(`<b>Bombs on the map${b?' ('+b[1]+' min)':''}</b> - plan to defuse; Elephant/Relapse have timers.`,'d');}
+  if(/Disguised/i.test(txt))add('<b>Disguised suspects</b> - identify before shooting; non-lethals/arrest are safer.','d');
+  if(/Hard to identify|identical clothing|gang outfits/i.test(txt))add('<b>Hard to tell suspects from civilians</b> (similar clothing/armor). Don\'t shoot unidentified targets; lasers/optics help ID.','d');
+  if(/deadman switch bomb vest/i.test(txt))add('<b>Civilians in deadman bomb vests</b> - never kill them; sheet says bomb vests do not explode when shot but can be manually detonated by suspects.','d');
+  if(gasImmune)add('<b>Suspects are immune to CS/toxic gas</b> - skip CS grenades and gas launchers; use flashbangs / stingers / beanbag instead.','d');
+  else if(/Gas Masks/i.test(txt))add('<b>Suspects wear gas masks</b> - the sheet flags a note here; CS gas is likely ineffective, verify before relying on it.','d');
+  if(/Toxic Gas/i.test(txt))add('<b>Toxic gas tripwires (#4)</b> - bring a Gas Mask (swap Ballistic Mask for Helmet Only).','d');
+  if(/#2|Flash/i.test(m.traps+' '+m.modifiers))add('<b>Flash tripwire (#2)</b> on doors - check doors before opening; goggles reduce the effect.','d');
+  if(/#3|Explosive Tripwire|Grenade/i.test(m.traps+' '+m.modifiers))add('<b>Explosive tripwire (#3)</b> on doors - lethal. Check doors with a mirror/optiwand before opening.','d');
+  if(/#5|IR Motion/i.test(m.traps+' '+m.modifiers))add('<b>IR laser alarms (#5)</b> - only visible with NVG; bring NVG.','d');
+  if(/#1|Alarm/i.test(m.traps))add('<b>Alarm tripwire (#1)</b> alerts suspects.','d');
+  if(/Suppressors and flashlights/i.test(txt))add('Suspects carry suppressors and flashlights - they can spot yours too; keep lights off when stalking.','d');
+  if(/Helmets/i.test(txt))add('Suspects\' helmets are cosmetic - headshots always work.','d');
+  if(/JHP/i.test(txt)&&m.name==='Mirage At Sea')add('Some suspects can have 9mm JHP pistols (less armor penetration vs your plates, higher bleed).','d');
+  // stress budget
+  const mo=m.morale;
+  if(mo){const thr=parseFloat(mo.threshold), st=parseFloat(mo.stress)||0;
+    if(thr-st<=0)add(`<b>Suspects start already stressed (start ${mo.stress}, limit ${mo.threshold})</b> - they go active on the first stress source. Stealth is not an option; open hard.${mo.note?' Sheet: '+esc(mo.note):''}`,'d');
+    else{const n=Math.floor((thr-st)/0.1+1e-9), n2=Math.floor((thr-st)/0.05+1e-9);
+      add(`<b>Stealth budget:</b> passive suspects go active at stress ${mo.threshold} (start ${mo.stress}). About <b>${n}</b> unsuppressed gunshots (${n2} suppressed: 0.05 vs 0.1 stress per shot), minus other stress such as kills and yelling.${mo.note?' '+esc(mo.note):''}`,'d');
+      add('Integrally suppressed guns (MP5SD6, LVAR) do <b>not</b> get the reduced stress; use a real suppressor attachment if you want that budget.','d');}
+    add(`Starting morale ${esc(mo.morale)} (min/max).`,'d');
+  }
+  if(m.name==='Dorms'||m.name==='Narcos')add('This map has a known bug listed in the sheet (see the armor note above) - results may differ from the in-game armor.','d');
+  const g=name=>D.gear.find(x=>x.name.replace(/\s+/g,' ').startsWith(name));
+  let gear='<h3>Non-lethal &amp; tools</h3><ul>';
+  gear+=`<li><b>Beanbag shotgun</b> (870 Bean): the sheet calls it the "go-to for S ranks"; morale drain ${esc((g('870 Bean')||{}).morale)}, stun ${esc((g('870 Bean')||{}).stunLen)}. <b>VPL-25</b> pepperball: "good for S ranks", 3 shots in a small area make a CS cloud (gas mask needed for you) ${D_()}.</li>
+  <li><b>Taser</b>: morale drain ${esc((g('Taser')||{}).morale)}, stun ${esc((g('Taser')||{}).stunLen)}, range ${esc((g('Taser')||{}).radius)} ${D_()}.</li>
+  <li><b>Flashbang / Stinger / 9-bang</b>: morale drain ${esc(g('Flashbang').morale)} / ${esc(g('Stinger').morale)} / ${esc(g('9-Bang').morale)}; stinger has the biggest radius (${esc(g('Stinger').radius)}) and still causes friendly fire ${D_()}.</li>`;
+  if(!gasImmune)gear+=`<li><b>CS Gas</b>: drains morale ${esc(g('CS Gas').morale)} within ${esc(g('CS Gas').radius)}; you need a Gas Mask ${D_()}.</li>`;
+  gear+=`<li><b>Breaching</b>: Battering Ram drains morale ${esc(g('Battering Ram').morale)} (audible, sets passive suspects suspicious but no stress); Breach shotgun ${esc(g('Breach Shotgun').morale)} with a gunshot's stress; C2 ${esc(g('C2').morale)} + 0.6 stress and can knock out people behind the door ${D_()}.</li>
+  <li>Bring a Taser/beanbag for every player who is going to arrest; yell once after a stun (morale loss from yelling is only ${esc('0.05')} per call, so stun first) ${D_()}.</li></ul>`;
+  const maxS=m.suspectsMax; const E=cfg.topE; let ammo='';
+  if(E){const per=Math.max(1,Math.ceil(maxS/cfg.party)); const rounds=per*E/cfg.acc;
+    ammo=`<h3>Ammo estimate ${J_()}</h3><div>${maxS} suspects shared by ${cfg.party} players = ~${per} each; at ${fmt(E)} shots per suspect and ${Math.round(cfg.acc*100)}% hit rate that is ~<b>${Math.round(rounds)}</b> rounds per player &rarr; carry about <b>${Math.max(3,Math.ceil(rounds/cfg.topMag)+1)}</b> magazines of ${cfg.topMag}.</div>`;}
+  return `<div class="card"><h2>Other considerations</h2>${items.length?'<ul>'+items.join('')+'</ul>':'<div class="note">No special map hazards listed in the sheet.</div>'}${gear}${ammo}</div>`;
+}
+
+function mathSection(m,cfg){
+  const o=OVR[m.name]; const block=o.block||'generic';
+  const present=ARMOR_KEYS.filter(a=>o.mix[a]>0);
+  const keys=Object.keys(D.dmg[block].ammo).filter(k=>!k.startsWith('.50AE'));
+  const rows=keys.map(k=>({k,e:ammoEval(m,k,cfg.limb,cfg.pel)})).sort((a,b)=>a.e.E-b.e.E);
+  let h=`<div class="card"><details><summary>Show the math: every ammo type vs this mission</summary>
+  <div class="note">Damage block used: <b>${esc(block)}</b> (suspect health ${D.dmg[block].health}). Shots to incapacitate come from the sheet's RifleDmg / ShotgunDmg / SMG-PistolDmg tabs ${D_()}. "Expected" blends your armor mix and limb share (${Math.round(cfg.limb*100)}%) ${J_()}. Buckshot pellets converted to shells at ${Math.round(cfg.pel*100)}% pellet hits ${J_()}.</div>
+  <table><tr><th>Ammo</th><th class="n">Expected</th>${present.map(a=>`<th class="n">${a==='none'?'Bare':a}</th>`).join('')}<th class="n">Limbs</th><th>Penetration</th><th class="n">Head</th></tr>`;
+  for(const {k,e} of rows){const d=D.dmg[block].ammo[k]||D.dmg.generic.ammo[k];
+    h+=`<tr><td>${esc(ammoLabel(k))}</td><td class="n"><b>${fmt(e.E)}</b></td>${present.map(a=>`<td class="n">${e.per[a]}</td>`).join('')}<td class="n">${e.el}</td><td>${penChips(k,o.mix)}</td><td class="n">x${d.headMult}</td></tr>`;}
+  h+=`</table><div class="note">Armor values: L1 60% / L2 75% / L3A 80% / L4 80% damage reduction, 4/4/5/6 durability; ammo pierces armor whose level is at or below its penetration rating (Ammo Quick Ref tab). Where a damage block shows "-" for an armor tier, the generic block value is used.</div></details></div>`;
+  return h;
+}
+
+
+function whySection(m,rank,cfg){
+  const o=OVR[m.name]; const top=rank[0]; if(!top)return '';
+  const mix=o.mix, w=top.w, key=top.best.key, ref=D.ammoRef[key];
+  const armored=1-(mix.none||0), ml=maxLevel(mix), blk=o.block||'generic';
+  const isJHP=key.endsWith('|JHP'), isAP=key.endsWith('|AP');
+  const lvlName=['unarmored','L1','L2','L3A','L4'][ml];
+  const why=[];
+  // ammo
+  if(isJHP){
+    const unarmoredPct=Math.round((mix.none||0)*100);
+    why.push(`<b>Ammo - ${esc(ammoLabel(key))}:</b> ${unarmoredPct>=50?unarmoredPct+'% of suspects here wear no armor':'the armor on this map is within what this round pierces'} and the sheet says hollow points do 70% damage on limb hits (AP only 30%) and bleed more, so they put people down faster when armor is not an issue. Penetration rating is ${ref.pen} (pierces up to L${ref.pen}), highest armor here is ${lvlName}. ${D_()}`);
+  }else if(isAP){
+    const alt=top.opts.find(x=>x.key!==key);
+    const hi=(mix.L3A||0)+(mix.L4||0), mid=(mix.L2||0);
+    let r=armored>0?`${Math.round(armored*100)}% of suspects are armored (up to ${lvlName}); AP goes through armor on the first shot (pen ${ref.pen}), while the hollow point would need ${alt?fmt(alt.E):'more'} shots on average vs ${fmt(top.best.E)} for AP.`:`no armor here, but AP still wins on the sheet's numbers.`;
+    if(hi>0&&alt&&D.ammoRef[alt.key]&&D.ammoRef[alt.key].pen<ml)r+=` The hollow point (pen ${D.ammoRef[alt.key].pen}) cannot pierce ${lvlName} at all.`;
+    why.push(`<b>Ammo - ${esc(ammoLabel(key))}:</b> ${r} ${D_()}`);
+  }else{
+    why.push(`<b>Ammo - ${esc(ammoLabel(key))}:</b> best expected shots-to-incapacitate for this shotgun on this armor mix (${fmt(top.best.E)}). ${D_()}`);
+  }
+  // weapon
+  const rt=(w.rating||'').toLowerCase(); const cls=w.cls;
+  let wr=`<b>Weapon - ${esc(w.name)}:</b> `;
+  const bits=[];
+  if(top.R.s>=100)bits.push(`the sheet rates it "${esc(w.rating)}"`);
+  else if(w.rating)bits.push(`sheet rating: "${esc(w.rating)}"`);
+  if(top.C>=80)bits.push(`easy to control - sheet recoil note: "${esc(w.recoil)}"`);
+  if(cls==='smg')bits.push(w.caliber.match(/5.7|4.6/)?'a high-capacity SMG whose small rounds still pierce armor, good for close quarters':'an SMG - fast, short and handy for tight rooms');
+  if(cls==='rifle'&&top.L>=70)bits.push(`needs only ${fmt(top.best.E)} shots per suspect on average`);
+  if(cls==='shotgun')bits.push('shotguns hit hard at breaching range but have very low penetration, so they fit unarmored or lightly armored maps');
+  if(w.mag>=30)bits.push(`${w.mag}-round magazine`);
+  wr+=bits.join('; ')+'. '+D_()+J_();
+  why.push(wr);
+  // runner-up comparison
+  const r2=rank[1];
+  if(r2&&r2.w.name!==w.name){
+    const diff=[]; if(Math.abs(r2.best.E-top.best.E)<.05)diff.push('same shots-to-kill'); else if(r2.best.E<top.best.E)diff.push(`kills ${fmt(top.best.E-r2.best.E)} shots faster`);
+    if(top.C>r2.C)diff.push('but is harder to control');
+    const higher=rank.find(x=>x.best.E<top.best.E-.3&&x.w.name!==w.name);
+    if(higher&&higher.C<top.C-15)why.push(`<b>Why not the hardest-hitting gun?</b> ${esc(higher.w.name)} needs fewer shots (${fmt(higher.best.E)}) but its control score is ${higher.C} vs ${top.C} for the ${esc(w.name)}. Move the priority preset toward "Max lethality" to favour it. ${J_()}`);
+  }
+  // 5.7/4.6 alternative on armored maps
+  const l3=(mix.L3A||0)+(mix.L4||0);
+  if(l3>=.25&&w.cls!=='smg'){const smg=rank.find(x=>x.w.cls==='smg'&&/MP7|P90/.test(x.w.name)); if(smg)why.push(`<b>If you want an SMG here:</b> ${esc(smg.w.name)} (${esc(ammoLabel(smg.best.key))}) - the sheet calls it a "meta SMG on L3A" because its rounds pierce up to L3. Other SMGs (9mm/.45) are rated "up to L2" and cannot pierce L3A. ${D_()}`);}
+  if(armored===0&&cfg.classes.smg){const smg=rank.find(x=>x.w.cls==='smg'); if(smg&&w.cls!=='smg')why.push(`<b>Close-quarters alternative:</b> ${esc(smg.w.name)} (${esc(ammoLabel(smg.best.key))}) - nobody wears armor here, so the SMG's low penetration does not matter and it is shorter and handier indoors. ${D_()}${J_()}`);}
+  // armor
+  why.push(`<b>Armor - Heavy Vest with Steel plates:</b> the sheet's tables show Steel never breaks and takes the most hits to kill you for every caliber suspects use here. Weight is ignored as requested. ${D_()}`);
+  // sidearm
+  const side=scoreWeapons(m,{...cfg,classes:{pistol:true}})[0];
+  if(side)why.push(`<b>Sidearm - ${esc(side.w.name)}:</b> ${ml>=3?'a pistol round that pierces L3A ('+esc(ammoLabel(side.best.key))+') is needed here; 9mm/.45 cannot.':'armor on this map is '+lvlName+' at most, so a controllable, high-capacity pistol is enough ('+esc(ammoLabel(side.best.key))+').'} ${D_()}${J_()}`);
+  // helmet
+  const toxic=/#4|toxic/i.test(m.traps+' '+m.modifiers);
+  why.push(`<b>Helmet - ${toxic?'Helmet Only + Gas Mask':'Ballistic Mask'}:</b> ${toxic?'toxic gas tripwires exist on this map and the Ballistic Mask blocks gas masks.':'it has the best bullet protection (2 durability) and you cannot be headshot-killed until it breaks.'} ${D_()}`);
+  return `<div class="card"><h2>Why this loadout</h2><ul>${why.map(x=>'<li>'+x+'</li>').join('')}</ul></div>`;
+}
+
+function render(){
+  const m=D.missions.find(x=>x.name===$('#mission').value);
+  const classes={}; document.querySelectorAll('#classes input').forEach(i=>classes[i.value]=i.checked);
+  const cfg={preset:$('#preset').value,presetLabel:$('#preset').selectedOptions[0].text,classes,
+    limb:$('#limb').value/100,pel:$('#pel').value/100,party:+$('#party').value,acc:$('#acc').value/100};
+  $('#limbV').textContent=Math.round(cfg.limb*100)+'%'; $('#pelV').textContent=Math.round(cfg.pel*100)+'%';
+  $('#partyV').textContent=cfg.party; $('#accV').textContent=Math.round(cfg.acc*100)+'%';
+  const rank=scoreWeapons(m,cfg);
+  cfg.topE=rank[0]?rank[0].best.E:null; cfg.topMag=rank[0]?rank[0].w.mag:30;
+  let h=missionCard(m);
+  if(cfg.preset==='arrest')h+=`<div class="card"><h2>Arrest-focused primary ${D_()}</h2><div class="big">870 Beanbag Shotgun or VPL-25 pepperball</div><div class="note">The sheet calls the beanbag shotgun the "go-to for S ranks" and the VPL-25 "good for S ranks". Carry the lethal pick below as backup for suspects who won't stop.</div></div>`;
+  h+=primarySection(m,rank,cfg)+whySection(m,rank,cfg)+sidearmSection(m,cfg)+armorSection(m)+extrasSection(m,cfg)+mathSection(m,cfg);
+  $('#out').innerHTML=h;
+  $('#out').querySelectorAll('table').forEach(t=>{const w=document.createElement('div');w.className='tw';t.parentNode.insertBefore(w,t);w.appendChild(t);});
+}
+
+(function init(){try{
+  const sel=$('#mission'); const groups={};
+  D.missions.forEach(m=>{(groups[m.source]=groups[m.source]||[]).push(m.name);});
+  for(const g in groups){const og=document.createElement('optgroup'); og.label=g;
+    groups[g].forEach(n=>{const o=document.createElement('option');o.value=o.textContent=n;og.appendChild(o);}); sel.appendChild(og);}
+  const cl=$('#classes');
+  ['rifle','smg','shotgun','pistol'].forEach(c=>{const l=document.createElement('label');
+    l.innerHTML=`<input type="checkbox" value="${c}" ${c!=='pistol'?'checked':''}> ${CLASS_LABEL[c]}`; cl.appendChild(l);});
+  document.querySelectorAll('select,input').forEach(e=>e.addEventListener('input',render));
+  render();
+}catch(e){var b=document.getElementById('jsbanner');b.style.display='block';document.getElementById('jserr').textContent='Startup error: '+e.message;}})();
+</script>
+</body>
+</html>
